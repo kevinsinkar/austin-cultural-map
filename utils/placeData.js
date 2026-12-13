@@ -27,10 +27,11 @@ import { tractPlace, neighborhoodPlace } from "./places";
 const NEAR_DEG = 0.012; // about 1.3 km — the radius used for "nearby" PA items
 // Listings with no place of their own ("Citywide", "Statewide", "N/A") are
 // pinned to a generic downtown point in the source data. They are not near
-// anything.
-const HAS_PLACE = (item) => !/^\s*(citywide|statewide|n\/a)/i.test(item.address || "");
+// anything, and they belong to no tract, council district or side of I-35.
+/** True when a listing names a place: an address or an area. */
+export const hasPlace = (item) => !/^\s*(citywide|statewide|n\/a)/i.test(item.address || "");
 /** Preservation Austin listings that name a place (an address or an area). */
-export const PA_PLACED = PA_ALL.filter((i) => i.lat && i.lng && HAS_PLACE(i));
+export const PA_PLACED = PA_ALL.filter((i) => i.lat && i.lng && hasPlace(i));
 
 export const fmtMoney = (v) => (v >= 10000 ? `$${Math.round(v / 1000)}k` : `$${Math.round(v).toLocaleString()}`);
 export const fmtPct = (v) => `${v.toFixed(1)}%`;

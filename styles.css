@@ -2687,6 +2687,13 @@ button, input, select, textarea {
   .home-card, .weights-bar { transition: none; }
 }
 
+/* ── Map: several Preservation Austin listings in one pin's card ── */
+.pa-popup-item {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #e8e5e0;
+}
+
 /* ── Equity audit page (presenter mode) ── */
 .audit {
   max-width: 1180px;

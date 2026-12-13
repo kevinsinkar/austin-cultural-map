@@ -581,7 +581,7 @@ Choosing a name outlines the City boundary and opens a card listing the census t
 | Overlay | Data Source | Display |
 |---------|-----------|---------|
 | Business pins (green/gray) | `LEGACY_OPERATING`, `LEGACY_CLOSED` | Circle markers filtered by year. Green = operating, gray = closed. |
-| Preservation Austin dots | `PA_ALL` | Color-coded by type: grant = purple (#7c3aed), merit award = blue (#2563eb), legacy business = amber (#d97706), advocacy = green (#059669). Filtered by type sub-toggles and year slider. |
+| Preservation Austin dots | `PA_ALL` | Color-coded by type: grant = purple (#7c3aed), merit award = blue (#2563eb), legacy business = amber (#d97706), advocacy = green (#059669). Filtered by type sub-toggles and year slider. Listings that share a point are one dot whose card lists them all (20 points hold 56 listings: a repeat address, or the center of a neighborhood). The 20 listings with no place of their own (citywide and statewide work, publications, awards to people) are filed at one downtown point and drawn there as a single ring, not a dot; its card says they belong to no one place. Before December 2026 each listing had its own dot, and only the top one on a point could be opened. |
 | Planned light rail | `PROJECT_CONNECT_LINES`, `LIGHT_RAIL_STATIONS` in `data/projectConnect.js` | The Phase 1 route (dashed, because it is not built) and its 15 stations, from Austin Transit Partnership's published layers (§1.2). The layer's unfunded extensions are not drawn. |
 
 ### Anchor Density Badge

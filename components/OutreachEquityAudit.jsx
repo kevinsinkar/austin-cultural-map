@@ -4,6 +4,7 @@ import { LATEST_YEAR, LATEST_SURVEY } from "../data/constants";
 import { PA_EXTRA_DATASETS, EXTRA_TYPE_LABELS } from "../data/equityAudit";
 import { COUNCIL_DISTRICTS_GEOJSON } from "../data/councilDistricts";
 import { findDistrict } from "../utils/geo";
+import { hasPlace } from "../utils/placeData";
 import { calcDirectDisplacement } from "../utils/math";
 import { STAGE_CLASSES, tractStageClass } from "../utils/stages";
 import { StageMix } from "./StageBlock";
@@ -24,6 +25,12 @@ const IN_DISPLACEMENT_STAGE = new Set(STAGE_CLASSES.map((c) => c.key));
  * added to data/equityAudit.js (Homes Tour addresses, Equity Audit rows).
  *
  * East/West split uses the I-35 line (lng −97.735).
+ *
+ * A listing is counted toward a district and a side of I-35 only when it
+ * names a place. Listings filed as citywide or statewide, publications,
+ * and the one award with no published location sit in the source data on
+ * a generic downtown point (or have no point); they get a row of their
+ * own. So does a listing whose point lies outside every council district.
  */
 
 const I35_LNG = -97.735;
@@ -32,10 +39,24 @@ const I35_LNG = -97.735;
 // year": the same tables, exported or screenshotted annually, are the
 // report.
 export default function OutreachEquityAudit() {
-  const paItems = useMemo(
-    () => [...PA_ALL, ...PA_EXTRA_DATASETS].filter((i) => i.lat != null && i.lng != null),
-    []
-  );
+  const { paItems, noPlace, outside } = useMemo(() => {
+    const tally = (list) => {
+      const out = { items: 0, dollars: 0, byType: {} };
+      for (const i of list) {
+        out.items++;
+        out.dollars += i.amount || 0;
+        out.byType[i.type] = (out.byType[i.type] || 0) + 1;
+      }
+      return out;
+    };
+    const all = [...PA_ALL, ...PA_EXTRA_DATASETS];
+    const placed = all.filter((i) => i.lat != null && i.lng != null && hasPlace(i));
+    return {
+      paItems: placed,
+      noPlace: tally(all.filter((i) => !placed.includes(i))),
+      outside: tally(placed.filter((i) => findDistrict(i.lat, i.lng, COUNCIL_DISTRICTS_GEOJSON) == null)),
+    };
+  }, []);
 
   // ── East/West I-35 rollup ──
   const eastWest = useMemo(() => {
@@ -114,7 +135,7 @@ export default function OutreachEquityAudit() {
         <Tile
           label="PA grant dollars east of I-35"
           value={`${eastDollarShare.toFixed(0)}%`}
-          hint={`$${eastWest.east.dollars.toLocaleString()} of $${totalDollars.toLocaleString()}`}
+          hint={`$${eastWest.east.dollars.toLocaleString()} of $${totalDollars.toLocaleString()} in grants that name a place`}
         />
         <Tile
           label="Tracts in a displacement stage east of I-35"
@@ -124,7 +145,7 @@ export default function OutreachEquityAudit() {
         <Tile
           label="PA activity items east / west"
           value={`${eastWest.east.items} / ${eastWest.west.items}`}
-          hint={`${totalItems} grants, awards, legacy businesses, advocacy`}
+          hint={`${totalItems} listings that name a place. ${noPlace.items} with no place are on neither side`}
         />
         <Tile
           label="Extra datasets loaded"
@@ -179,6 +200,20 @@ export default function OutreachEquityAudit() {
                 </tr>
               );
             })}
+            {[
+              ["Outside the districts", "Its point lies outside every council district.", outside],
+              ["No place of its own", "Citywide and statewide work, publications, awards to people, and one award with no published location. Counted toward no district and neither side of I-35.", noPlace],
+            ].filter(([, , g]) => g.items > 0).map(([label, why, g]) => (
+              <tr key={label} style={{ borderTop: "1px solid #edeae4", background: "#faf9f7" }}>
+                <td style={{ padding: "8px 10px", fontWeight: 700 }}>{label}</td>
+                <td colSpan={3} style={{ padding: "8px 10px", fontSize: 12, color: "#64615b" }}>{why}</td>
+                <td style={{ padding: "8px 10px" }}>{g.items}</td>
+                <td style={{ padding: "8px 10px" }}>{g.dollars ? `$${g.dollars.toLocaleString()}` : "—"}</td>
+                <td style={{ padding: "8px 10px", fontSize: 12, color: "#64615b" }}>
+                  {Object.entries(g.byType).map(([t, n]) => `${n} ${typeLabel(t)}`).join(" · ")}
+                </td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>
@@ -186,6 +221,7 @@ export default function OutreachEquityAudit() {
         "Δ Black+Hispanic share" is the tract-average change in combined Black + Hispanic population share
         from the earliest reliable census year (2000, else 2010) to the latest ({LATEST_YEAR}) — measured change, not modeled risk.
         Tracts and PA items are assigned to districts by centroid / pin location (see the Coverage view caveat).
+        A listing with no place of its own is counted toward no district; the last row holds those.
         <strong> Under-served</strong> = 3+ tracts in a displacement stage with fewer than one PA activity item per two such tracts.
         Stages are from the {LATEST_SURVEY} census survey (vulnerable through continued loss).
       </p>

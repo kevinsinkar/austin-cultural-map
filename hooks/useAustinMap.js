@@ -28,6 +28,7 @@ import { AISD_CLOSED_SCHOOLS, AISD_COLORS } from "../data/aisdSchools";
 import { HOLC_1935 } from "../data/history/holc";
 import { tractPlace, neighborhoodPlace } from "../utils/places";
 import { pointInFeature } from "../utils/geo";
+import { hasPlace } from "../utils/placeData";
 import { OUTREACH_EVENTS, OUTREACH_STATUS, OUTREACH_KINDS, isPast, eventSortTime, formatEventDate } from "../data/outreachEvents";
 import { COUNCIL_DISTRICTS_GEOJSON, DISTRICT_STYLE, districtLabelPoint } from "../data/councilDistricts";
 
@@ -596,28 +597,55 @@ export default function useAustinMap({
         layer.setStyle(tractStyle(regionId, year, activeRegionId === regionId));
       });
     }
-    // Preservation Austin overlay
+    // Preservation Austin overlay. Listings that share a point are drawn as
+    // one pin whose card lists them all: separate pins on one spot hid all
+    // but the top one. That covers a repeat address, the center of a
+    // neighborhood, and the downtown point where listings with no place of
+    // their own (citywide and statewide work, publications, awards to
+    // people) are filed. That last pin is a ring, not a dot, and its card
+    // says the listings belong to no one place.
     if (showPreservationAustin && paLayer) {
+      const typeLabel = (item) => item.type === "grant" ? "Grant" : item.type === "merit_award" ? "Merit Award" : item.type === "legacy_business" ? "Legacy Business" : "Advocacy";
+      const card = (item) => {
+        const amountStr = item.amount ? `<br/>$${item.amount.toLocaleString()}` : "";
+        return `<strong>${item.name}</strong><br/><em>${typeLabel(item)} · ${item.year}</em>${amountStr}<br/>${item.description}`;
+      };
+      const radiusOf = (item) => (item.type === "grant" ? Math.min(7, 3 + (item.amount || 0) / 2000) : 4);
+      const groups = new Map();
       PA_ALL.forEach((item) => {
         if (!item.lat || !item.lng) return;
         if (item.year > year) return;
         if (paFilter && !paFilter[item.type]) return;
-        const color = PA_COLORS[item.type] || "#7c3aed";
-        const radius = item.type === "grant"
-          ? Math.min(7, 3 + (item.amount || 0) / 2000)
-          : 4;
-        const m = L.circleMarker([item.lat, item.lng], {
-          pane: "pinsPane",
-          radius,
-          fillColor: color,
-          color: "#fff",
-          weight: 1,
-          fillOpacity: 0.9,
-        }).addTo(paLayer);
-        const label = item.type === "grant" ? "Grant" : item.type === "merit_award" ? "Merit Award" : item.type === "legacy_business" ? "Legacy Business" : "Advocacy";
-        const amountStr = item.amount ? `<br/>$${item.amount.toLocaleString()}` : "";
-        m.bindPopup(`<strong>${item.name}</strong><br/><em>${label} · ${item.year}</em>${amountStr}<br/>${item.description}`);
-        paMarkersRef.current.set(item.id, m);
+        const key = hasPlace(item) ? `${item.lat},${item.lng}` : "no-place";
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(item);
+      });
+      groups.forEach((items, key) => {
+        items.sort((a, b) => b.year - a.year);
+        const newest = items[0];
+        const noPlace = key === "no-place";
+        const many = items.length > 1;
+        const m = L.circleMarker([newest.lat, newest.lng], noPlace
+          ? { pane: "pinsPane", radius: 7, fillColor: "#fffffe", color: "#57534e", weight: 2, fillOpacity: 1 }
+          : {
+            pane: "pinsPane",
+            radius: many ? Math.max(6, ...items.map(radiusOf)) : radiusOf(newest),
+            fillColor: PA_COLORS[newest.type] || "#7c3aed",
+            color: "#fff",
+            weight: many ? 2 : 1,
+            fillOpacity: 0.9,
+          }).addTo(paLayer);
+        if (!noPlace && !many) {
+          m.bindPopup(card(newest));
+        } else {
+          const head = noPlace
+            ? `<strong>Not tied to one place</strong><br/>${items.length} listing${many ? "s" : ""} with no address of ${many ? "their" : "its"} own: citywide and statewide work, publications, and awards to people. Filed at this point and counted toward no tract or district.`
+            : `<strong>${items.length} listings at this point</strong>`;
+          const list = items.map((item) => `<div class="pa-popup-item">${card(item)}</div>`).join("");
+          // Sized and placed so the card clears the zoom buttons on a phone-width map.
+          m.bindPopup(`<div class="pa-popup-group">${head}${list}</div>`, { maxHeight: 230, maxWidth: 270, autoPanPaddingTopLeft: [10, 84] });
+        }
+        items.forEach((item) => paMarkersRef.current.set(item.id, m));
       });
     }
     // AISD closed/consolidated schools overlay
