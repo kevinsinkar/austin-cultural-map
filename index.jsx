@@ -6,7 +6,7 @@ import { PLAY_YEARS, YEAR_MIN, YEAR_MAX, LATEST_SURVEY } from "./data/constants"
 
 // Utils
 import { DEFAULT_VIEW_STATE, parseViewState, serializeViewState } from "./utils/urlState";
-import { PRESENTER_MODE, isViewAllowed } from "./appConfig";
+import { PRESENTER_MODE, isViewAllowed, HOME_VIEW } from "./appConfig";
 import { recomputeDvi } from "./data/auditedDvi";
 import { loadDviWeights, saveDviWeights, isDefaultWeights, cloneDefaultWeights } from "./utils/dviWeights";
 import { OUTREACH_STATUS } from "./data/outreachEvents";
@@ -34,6 +34,10 @@ const HistoryView = PRESENTER_MODE ? lazy(() => import("./components/HistoryView
 const ComparisonView = PRESENTER_MODE ? lazy(() => import("./components/ComparisonView")) : null;
 const TriageView = PRESENTER_MODE ? lazy(() => import("./components/TriageView")) : null;
 const TimelineView = PRESENTER_MODE ? lazy(() => import("./components/TimelineView")) : null;
+const PresenterHome = PRESENTER_MODE ? lazy(() => import("./components/PresenterHome")) : null;
+const WeightsView = PRESENTER_MODE ? lazy(() => import("./components/WeightsView")) : null;
+const EquityAuditView = PRESENTER_MODE ? lazy(() => import("./components/EquityAuditView")) : null;
+const WalkthroughBar = PRESENTER_MODE ? lazy(() => import("./components/WalkthroughBar")) : null;
 const GuidedTour = PRESENTER_MODE ? lazy(() => import("./components/GuidedTour")) : null;
 const AgendaModal = PRESENTER_MODE ? lazy(() => import("./components/AgendaModal")) : null;
 
@@ -135,7 +139,7 @@ export default function AustinCulturalMap() {
   // applied before the first paint. dviVersion busts every DVI-derived memo
   // and map-style effect after a recalculation.
   const [dviWeights, setDviWeights] = useState(() => {
-    // Public builds have no weights panel, so they always show the published
+    // Public builds have no weights page, so they always show the published
     // default weights — never a custom set left in this browser's storage.
     const w = PRESENTER_MODE ? loadDviWeights() : cloneDefaultWeights();
     if (!isDefaultWeights(w)) recomputeDvi(w);
@@ -194,7 +198,7 @@ export default function AustinCulturalMap() {
   useEffect(() => {
     const onNavigate = () => {
       const parsed = parseViewState(window.location.hash) || {};
-      const next = { viewMode: "map", ...parsed };
+      const next = { viewMode: HOME_VIEW, ...parsed };
       // A full map address with no place in it means "nothing selected";
       // a story-card address always names its place.
       if (next.viewMode !== "card") {
@@ -355,7 +359,6 @@ export default function AustinCulturalMap() {
         viewMode={viewMode}
         setViewMode={navigate}
         setShowAbout={setShowAbout}
-        onOpenAgenda={openAgenda}
         onStartTour={() => setTourOpen(true)}
       />
 
@@ -396,6 +399,20 @@ export default function AustinCulturalMap() {
 
       {/* Main Content */}
       <main id="main-content" className="app-main">
+        {/* Presenter start page: what the site is and where each thing lives */}
+        {PRESENTER_MODE && viewMode === "home" && (
+          <ErrorBoundary>
+            <Suspense fallback={viewLoading}>
+              <PresenterHome
+                onGo={navigate}
+                onStartTour={() => setTourOpen(true)}
+                onOpenAbout={() => setShowAbout(true)}
+                onOpenAgenda={openAgenda}
+              />
+            </Suspense>
+          </ErrorBoundary>
+        )}
+
         {PRESENTER_MODE && viewMode === "outreach" && (
           <ErrorBoundary>
             <Suspense fallback={viewLoading}>
@@ -407,7 +424,30 @@ export default function AustinCulturalMap() {
         {PRESENTER_MODE && viewMode === "plan" && (
           <ErrorBoundary>
             <Suspense fallback={viewLoading}>
-              <StrategicPlanView />
+              <StrategicPlanView weights={dviWeights} onApplyWeights={applyDviWeights} onGo={navigate} />
+            </Suspense>
+          </ErrorBoundary>
+        )}
+
+        {PRESENTER_MODE && viewMode === "audit" && (
+          <ErrorBoundary>
+            <Suspense fallback={viewLoading}>
+              <EquityAuditView />
+            </Suspense>
+          </ErrorBoundary>
+        )}
+
+        {PRESENTER_MODE && viewMode === "weights" && (
+          <ErrorBoundary>
+            <Suspense fallback={viewLoading}>
+              <WeightsView
+                weights={dviWeights}
+                onApply={applyDviWeights}
+                dviVersion={dviVersion}
+                compA={compA}
+                compB={compB}
+                onGo={navigate}
+              />
             </Suspense>
           </ErrorBoundary>
         )}
@@ -436,6 +476,8 @@ export default function AustinCulturalMap() {
                 setCompA={setCompA}
                 compB={compB}
                 setCompB={setCompB}
+                weights={dviWeights}
+                onGo={navigate}
               />
             </Suspense>
           </ErrorBoundary>
@@ -494,8 +536,6 @@ export default function AustinCulturalMap() {
               setShowDistricts={setShowDistricts}
               showAreaNames={showAreaNames}
               setShowAreaNames={setShowAreaNames}
-              dviWeights={dviWeights}
-              onApplyDviWeights={applyDviWeights}
               dviVersion={dviVersion}
               paFilter={paFilter}
               setPaFilter={setPaFilter}
@@ -520,6 +560,13 @@ export default function AustinCulturalMap() {
               onFlyToHandled={() => setFlyToTarget(null)}
             />
           </ErrorBoundary>
+        )}
+
+        {/* Presenter walkthrough: where this view sits, and the next one */}
+        {PRESENTER_MODE && (
+          <Suspense fallback={null}>
+            <WalkthroughBar viewMode={viewMode} onGo={navigate} />
+          </Suspense>
         )}
       </main>
 

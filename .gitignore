@@ -53,3 +53,10 @@ Gmail - *.pdf
 # preservationaustin.org/advocacy-archive — kept local only; the app imports
 # verbatim copies of the data files from data/history/)
 Preservation Austin/
+
+# Preservation Austin's equity audit working folder (a Google Drive export:
+# survey reports, member zip codes, grant applications, planning notes).
+# Internal to PA: it stays on this machine. Nothing in it may reach the repo
+# or the public site. The pattern covers any export of the folder, whatever
+# date stamp Drive puts on the name.
+01_Equity Audit*/

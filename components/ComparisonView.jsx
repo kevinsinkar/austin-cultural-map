@@ -13,6 +13,7 @@ import { stageFor } from "../utils/stages";
 import { fmtPct } from "../utils/formatters";
 import { tractPlace, tractNumber } from "../utils/places";
 import { DEFAULT_VIEW_STATE } from "../utils/urlState";
+import { weightsName } from "../utils/weightPresets";
 
 // Never let a derived number wear a measured number's clothes: solid dots
 // mark actual DVI data points; the lighter line between them is interpolated.
@@ -41,7 +42,7 @@ const PLACE_OPTIONS = REGION_NAMES
   .map((name) => ({ value: name, label: placeLabel(NAME_TO_ID.get(name)) || name }))
   .sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }));
 
-export default function ComparisonView({ compA, setCompA, compB, setCompB }) {
+export default function ComparisonView({ compA, setCompA, compB, setCompB, weights, onGo }) {
   const [demoMode, setDemoMode] = useState("focused"); // "focused" = Black & Hispanic, "all" = all groups
   // Resolve region_ids from names once
   const idA = NAME_TO_ID.get(compA);
@@ -253,6 +254,12 @@ export default function ComparisonView({ compA, setCompA, compB, setCompB }) {
             The score sums up present-day conditions (rent burden, renter share, poverty, housing
             costs). It is not the displacement stage shown on the map.
           </p>
+          {weights && onGo && (
+            <p style={{ fontSize: 13, color: "#44403c", margin: "8px 0 0", lineHeight: 1.4 }}>
+              Worked out with {weightsName(weights)}.{" "}
+              <button type="button" className="link-button" onClick={() => onGo("weights")}>Change the weights</button>
+            </p>
+          )}
         </div>
 
         {/* Home Value */}

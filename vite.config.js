@@ -11,6 +11,8 @@ import react from '@vitejs/plugin-react'
 // Add future private data (e.g. Homes Tour addresses) here.
 const PRIVATE_DATA = [
   ['@private/outreach-events', './private/outreach_events.json', './data/outreach_events.public.json'],
+  // Summary of Preservation Austin's equity audit folder (scripts/build_equity_audit.py)
+  ['@private/equity-audit', './private/equity_audit.json', './data/equity_audit.public.json'],
 ]
 
 const abs = (rel) => fileURLToPath(new URL(rel, import.meta.url))

@@ -6,6 +6,8 @@ import {
   OBJECTIVES,
   VALUES,
 } from "../data/strategicPlan";
+import { presetForObjective, presetWeights, sameWeights } from "../utils/weightPresets";
+import PlanTabs from "./PlanTabs";
 
 /**
  * StrategicPlanView — PA's 2026–2029 Strategic Plan on a Page, laid out
@@ -14,9 +16,10 @@ import {
  * objective also notes how this tool supports its measures, so the
  * connection between the plan and the map is explicit in one place.
  */
-export default function StrategicPlanView() {
+export default function StrategicPlanView({ weights, onApplyWeights, onGo }) {
   return (
     <section aria-label="Strategic plan" style={{ maxWidth: 1060, margin: "0 auto" }}>
+      {onGo && <PlanTabs current="plan" onGo={onGo} />}
       {/* ── Mission / Vision ── */}
       <div style={{ textAlign: "center", padding: "18px 16px 6px" }}>
         <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: ".14em", color: "#9a3412", textTransform: "uppercase" }}>
@@ -64,13 +67,14 @@ export default function StrategicPlanView() {
                 </div>
                 {o.dviWeights && (
                   <div style={{ background: "#fff7ed", border: "1px solid #fed7aa", borderRadius: 8, padding: "7px 10px", fontSize: 12, color: "#7c2d12", lineHeight: 1.5, marginTop: 6 }}>
-                    <strong>Starting DVI weights for this lens:</strong>
+                    <strong>Suggested pressure-score weights:</strong>
                     <div style={{ marginTop: 3, fontVariantNumeric: "tabular-nums" }}>
                       <span style={{ fontWeight: 700 }}>{o.dviWeights.sub}</span>
                       {" · "}{o.dviWeights.fields}
                       {" · "}{o.dviWeights.rules}
                     </div>
                     <div style={{ marginTop: 3, color: "#9a3412" }}>{o.dviWeights.rationale}</div>
+                    <UseWeights objective={o.title} weights={weights} onApplyWeights={onApplyWeights} onGo={onGo} />
                   </div>
                 )}
               </div>
@@ -92,11 +96,29 @@ export default function StrategicPlanView() {
 
       <p style={{ fontSize: 12, color: "var(--muted)", textAlign: "center", margin: "0 0 10px", lineHeight: 1.5 }}>
         Source: Preservation Austin "Strategic Plan on a Page," 2026–2029.
-        "How this tool helps" and "Starting DVI weights" notes describe this site's support for each measure and are not part of the plan document.
-        The suggested weights are logic-based starting points for committee debate — set them in the map's DVI Weights panel, compare against the default before acting, and record adopted weights in the meeting minutes.
+        "How this tool helps" and "Suggested pressure-score weights" notes describe this site's support for each measure and are not part of the plan document.
+        The suggested weights are logic-based starting points for committee debate — apply them here or on the Weights by objective page, compare against the published weights before acting, and record adopted weights in the meeting minutes.
         The vulnerability gate stays on in every configuration.
       </p>
     </section>
+  );
+}
+
+// One click from an objective to its suggested weights, on the weights page.
+function UseWeights({ objective, weights, onApplyWeights, onGo }) {
+  const preset = presetForObjective(objective);
+  if (!preset || !onApplyWeights || !onGo) return null;
+  const inUse = sameWeights(preset.weights, weights);
+  return (
+    <div style={{ marginTop: 8, display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+      <button
+        type="button"
+        className="btn-plain"
+        onClick={() => { onApplyWeights(presetWeights(preset)); onGo("weights"); }}
+      >
+        {inUse ? "In use. See what they change" : "Use these weights"}
+      </button>
+    </div>
   );
 }
 

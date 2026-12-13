@@ -458,7 +458,7 @@ The weights and ceilings below were set by judgment when the score was first bui
 score = (W₁ × Demographic Vulnerability) + (W₂ × Market Pressure) + (W₃ × Socioeconomic Stress)
 ```
 
-Default weights: W₁ = 0.35, W₂ = 0.35, W₃ = 0.30. The presenter can adjust these in the DVI Weights panel on the map (presenter mode).
+Default weights: W₁ = 0.35, W₂ = 0.35, W₃ = 0.30. The presenter can adjust these on the Plan & weights page (presenter mode). That page also counts, for the latest survey, how many tracts fall in a different band than under the default weights and the median size of the change; both are plain counts of the scores above, not new measures.
 
 **Missing data re-weighting:** When a sub-index is unavailable (e.g., a region has demographic data but no property data), the remaining sub-indices are re-weighted to sum to 1.0. Re-weighting also applies **within** each sub-index: a missing field is excluded and the remaining fields' weights are re-normalized, rather than the field being scored as zero. Each score carries a `coverage` value (fraction of the 8 input fields present). A tract-year with fewer than 3 of the 8 fields gets no score.
 

@@ -347,7 +347,7 @@ export default function TriageView({ onLocateOnMap, lens: lensProp, setLens: set
   return (
     <section aria-label="Triage view" className="triage" data-view="triage-lenses-v2">
       <header className="triage-head">
-        <h2>Triage: three questions to ask of the map</h2>
+        <h2>Where to look: three questions to ask of the map</h2>
         <p>
           Each lens sorts the {rows.length} census tracts into groups by a stated rule, using the same census
           tests as the map's stages. Colors mean what they mean on the map. There is no composite score.
@@ -555,7 +555,7 @@ export default function TriageView({ onLocateOnMap, lens: lensProp, setLens: set
       </div>
 
       {/* The working, in full */}
-      <details className="triage-method" open>
+      <details className="triage-method">
         <summary>How this lens is worked out</summary>
         <div className="triage-method-body">
           {FORMULAS[lensKey].map((f) => (

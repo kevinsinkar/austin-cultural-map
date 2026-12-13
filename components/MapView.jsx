@@ -10,7 +10,6 @@ import TimeBar from "./TimeBar";
 import LegislationTrack from "./LegislationTrack";
 import LayersPopover from "./LayersPopover";
 import { STAGE_CLASSES, STAGE_BASE_YEAR } from "../utils/stages";
-import DviWeightsPanel from "./DviWeightsPanel";
 import { OUTREACH_STATUS } from "../data/outreachEvents";
 import { tractPlace } from "../utils/places";
 import { PRESENTER_MODE } from "../appConfig";
@@ -59,8 +58,6 @@ export default function MapView({
   setShowDistricts,
   showAreaNames,
   setShowAreaNames,
-  dviWeights,
-  onApplyDviWeights,
   dviVersion,
   paFilter,
   setPaFilter,
@@ -240,9 +237,6 @@ export default function MapView({
             onAddress={handleAddress}
           />
           <LayersPopover boundaryMode={boundaryMode} setBoundaryMode={setBoundaryMode} groups={layerGroups} />
-          {PRESENTER_MODE && dviWeights && onApplyDviWeights && (
-            <DviWeightsPanel weights={dviWeights} onApply={onApplyDviWeights} />
-          )}
           {PRESENTER_MODE && showOutreach && (
             <div style={{ display: "flex", gap: 5, alignItems: "center", flexWrap: "wrap" }} role="group" aria-label="Tabling opportunity filters">
               {Object.entries(OUTREACH_STATUS).map(([key, meta]) => (

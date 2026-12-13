@@ -8,7 +8,7 @@ import { REGION_INDEX } from "../data";
 import { DEFAULT_YEAR, YEAR_MIN, YEAR_MAX } from "../data/constants";
 import { NEIGHBORHOOD_BY_ID } from "../data/neighborhoods";
 import { NAME_TO_ID } from "../data/regionLookup";
-import { ALLOWED_VIEWS, PRESENTER_MODE } from "../appConfig";
+import { ALLOWED_VIEWS, HOME_VIEW } from "../appConfig";
 
 // Only views this build allows are routable — a public build ignores
 // "#/triage" and friends and falls back to the map.
@@ -31,7 +31,7 @@ const LAYER_CODES = [
 ];
 
 export const DEFAULT_VIEW_STATE = {
-  viewMode: "map",
+  viewMode: HOME_VIEW,
   // Open on the present: every dated layer is complete there, and the
   // slider then walks back through how it got here.
   year: DEFAULT_YEAR,
@@ -45,10 +45,12 @@ export const DEFAULT_VIEW_STATE = {
     preservationAustin: false,
     aisdSchools: false,
     holc: false,
-    outreach: true,
-    // Council-district outlines are a planning aid. They start on for the
-    // presenter and off on the public map, where they compete with the colors.
-    districts: PRESENTER_MODE,
+    // Tabling pins (presenter only) and council-district outlines start
+    // off, so the map opens showing the stage colors and nothing that
+    // competes with them. Both are one click away under Layers, and the
+    // Outreach planner's "show on map" turns the pins on by itself.
+    outreach: false,
+    districts: false,
     // Area names that change with zoom (City planning areas).
     areaNames: true,
   },
@@ -70,6 +72,8 @@ export function serializeViewState(s) {
     }
     if (s.activeRegionId != null) return `#/card?tract=${s.activeRegionId}`;
   }
+  // The presenter start page has nothing of its own to remember.
+  if (s.viewMode === "home") return "#/home";
   const p = new URLSearchParams();
   p.set("year", String(s.year));
   if (s.boundaryMode !== "tracts") p.set("bm", s.boundaryMode);

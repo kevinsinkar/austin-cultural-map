@@ -119,7 +119,7 @@ export default function AboutModal({ onClose }) {
               independent research tool built as a potential resource for organizations like
               Preservation Austin.
               {PRESENTER_MODE && (
-                <> New here? The <strong>Tour</strong> button in the header gives a 3-minute guided walkthrough.</>
+                <> New here? <strong>Take the tour</strong>, in the header, is a 3-minute guided walkthrough, and <strong>Start</strong> lists every section.</>
               )}
             </p>
 
@@ -153,7 +153,7 @@ export default function AboutModal({ onClose }) {
             )}
             {isViewAllowed("triage") && (
             <p style={{ margin: "0 0 12px" }}>
-              <strong>Triage</strong> — Three questions asked of the map's stages (Trajectory,
+              <strong>Where to look</strong> — Three questions asked of the map's stages (Trajectory,
               Equity, Matrix). Each lens sorts every census tract into a group by a stated rule
               and shows the measured figures behind it; there is no composite score. The groups
               are a screening aid for committee discussion, not findings about any neighborhood.

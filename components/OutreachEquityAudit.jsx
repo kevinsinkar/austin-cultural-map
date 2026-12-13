@@ -192,11 +192,12 @@ export default function OutreachEquityAudit() {
 
       {/* ── Pending-data note ── */}
       <div style={{ background: "#f0fdfa", border: "1px solid #ccfbf1", borderRadius: 10, padding: "10px 14px", fontSize: 13, color: "#115e59", lineHeight: 1.55, maxWidth: 820 }}>
-        <strong>Waiting on PA datasets:</strong> Homes Tour addresses and the Equity Audit data
-        (promised in the committee follow-up) plug into <code>data/equityAudit.js</code> — the file
-        documents the row shape. Once loaded, they appear in the tiles, the district table's activity
-        mix, and the east/west split automatically, completing the audit's "how PA is serving and
-        representing the city" side.
+        <strong>What this table counts:</strong> Preservation Austin's published grants, awards,
+        Legacy Business Month listings and advocacy, as compiled for this site. The audit folder's
+        own records are on the first page of this section and are not placed on the map yet. Rows
+        with a location (Homes Tour addresses, for example) plug into <code>data/equityAudit.js</code>,
+        which documents the row shape; once loaded they appear in the tiles, the district table and
+        the east/west split.
       </div>
     </div>
   );

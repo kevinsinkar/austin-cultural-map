@@ -20,7 +20,6 @@ import {
   downloadJson,
 } from "../utils/outreachStore";
 import OutreachCoverage from "./OutreachCoverage";
-import OutreachEquityAudit from "./OutreachEquityAudit";
 
 /**
  * OutreachView — the Community Engagement committee's working list.
@@ -335,7 +334,7 @@ export default function OutreachView({ onLocate }) {
               Outreach Planner
             </h2>
             <nav aria-label="Planner view" style={{ display: "flex", background: "#edeae4", borderRadius: 8, padding: 3 }}>
-              {[["worklist", "Worklist"], ["coverage", "Coverage"], ["equity", "Equity Audit"]].map(([key, label]) => (
+              {[["worklist", "Worklist"], ["coverage", "Coverage"]].map(([key, label]) => (
                 <button
                   key={key}
                   onClick={() => setSubview(key)}
@@ -425,10 +424,6 @@ export default function OutreachView({ onLocate }) {
 
       {subview === "coverage" && (
         <OutreachCoverage plan={plan} />
-      )}
-
-      {subview === "equity" && (
-        <OutreachEquityAudit />
       )}
 
       {subview === "worklist" && (<>

@@ -39,7 +39,7 @@ austin-cultural-map/
 │   └── index.css           # Base CSS (Vite scaffold)
 │
 ├── components/
-│   ├── Header.jsx          # Title bar; tab navigation and Tour/Agenda in presenter mode
+│   ├── Header.jsx          # Title bar; in presenter mode, the numbered menu (Start, Explore 1–3, Decide 4–7), tour and About
 │   ├── MapView.jsx         # The map page: search + layers, legend strip, map, year controls, place panel
 │   ├── PlaceSearch.jsx     # Find a neighborhood, tract, cultural anchor or street address
 │   ├── MapLegend.jsx       # Color key strip above the map, with plain-language meanings
@@ -55,14 +55,19 @@ austin-cultural-map/
 │   ├── ErrorBoundary.jsx   # React error boundary wrapper
 │   ├── ChartTooltip.jsx    # Custom Recharts tooltip (for area charts)
 │   │   — presenter mode only (never in a public build; see appConfig.js) —
+│   ├── PresenterHome.jsx   # Start page: what the site shows, each section as the question it answers
+│   ├── WalkthroughBar.jsx  # Under each view: step N of 7, back and next (appConfig.js WALKTHROUGH)
 │   ├── OutreachView.jsx    # Outreach planner: worklist grouped by month, paged, sticky headings
-│   ├── OutreachCoverage.jsx / OutreachEquityAudit.jsx  # Outreach sub-views
-│   ├── StrategicPlanView.jsx  # PA 2026–29 plan reference
+│   ├── OutreachCoverage.jsx   # Outreach sub-view: coverage by district and arena
+│   ├── EquityAuditView.jsx # Equity audit: the audit's areas and counts from PA's records (private/equity_audit.json)
+│   ├── OutreachEquityAudit.jsx  # Equity audit, second page: PA's published work by council district
+│   ├── WeightsView.jsx     # Plan & weights: pressure-score weights by objective, their effect, every slider
+│   ├── StrategicPlanView.jsx  # Plan & weights, second page: PA 2026–29 plan, with "Use these weights"
+│   ├── PlanTabs.jsx        # The two pages under Plan & weights
 │   ├── HistoryView.jsx     # 112-event historical map + timeline, with a "Key moments" starting path
 │   ├── ComparisonView.jsx  # Side-by-side comparison of two census tracts
-│   ├── TriageView.jsx      # Triage: three lenses on the displacement stages (presenter mode)
-│   ├── DviWeightsPanel.jsx # Adjustable index weights
-│   ├── GuidedTour.jsx      # ~3-minute tour that drives the app
+│   ├── TriageView.jsx      # Triage ("Where to look" in the menu): three lenses on the displacement stages
+│   ├── GuidedTour.jsx      # ~3-minute tour that drives the app, in the menu's order
 │   ├── AgendaModal.jsx     # Internal roadmap, read from docs/ISSUES.md
 │   ├── TimelineView.jsx / TimelineDashboard.jsx / TimelineEras.jsx  # "River of Time" (no tab; reachable at #/timeline)
 │   └── RegionDetailPanel.jsx  # Earlier three-tab place panel — NOT MOUNTED, kept for reuse
@@ -547,7 +552,7 @@ The root component (`index.jsx`) renders one of four views based on `viewMode` s
 | `"triage"` | `TriageView` | Triage (presenter mode): 3 lenses on the stages (Trajectory, Equity, Matrix) with scatter plots, group filters, sortable tables, printed formulas and "Show on the map" navigation |
 | `"timeline"` | `TimelineView` | Business timeline (inactive — button removed from Header, component still exists) |
 
-`Header.jsx` renders the tab bar (Map, Compare, Triage) that sets `viewMode`. `AboutModal` and `AgendaModal` are always-available overlays toggled by `showAbout`/`showAgenda` state.
+`Header.jsx` renders the presenter menu that sets `viewMode` (the public site has one view and no menu); its entries, order and numbers come from `WALKTHROUGH` in `appConfig.js`, which the start page and the walkthrough bar also read. `AboutModal` and `AgendaModal` are always-available overlays toggled by `showAbout`/`showAgenda` state.
 
 ---
 
@@ -558,7 +563,7 @@ The root component (`index.jsx`) renders one of four views based on `viewMode` s
 | **Region** | One of 269 census-tract-level neighborhoods in Austin. Identified by `region_id` (1–269) and `region_name`. Some have `merge_into` redirects via `MERGE_LOOKUP`. |
 | **Neighborhood** | City of Austin Neighborhood Planning Area (NPA). Each contains multiple tracts. Aggregated data computed by `utils/aggregation.js`. |
 | **Displacement stage** | The map's colors: Vulnerable, Early, Dynamic, Late, Continued loss, or none. Decided by three tests on census figures (vulnerable residents, demographic change since 2000, housing market) in `scripts/build_stages.mjs`; read through `utils/stages.js`. A category, never averaged or interpolated. See DATA_METHODOLOGY.md §3. |
-| **DVI / pressure score** | Presenter tools only (0–100); it no longer colors the map. Computed from 3 sub-indices: demographic vulnerability (35%), market pressure (35%), socioeconomic stress (30%). It sums up present-day conditions. Adjustable weights in the DVI Weights panel. |
+| **DVI / pressure score** | Presenter tools only (0–100); it no longer colors the map. Computed from 3 sub-indices: demographic vulnerability (35%), market pressure (35%), socioeconomic stress (30%). It sums up present-day conditions. Adjustable weights on the Plan & weights page (`WeightsView.jsx`; presets in `utils/weightPresets.js`). |
 | **Pressure score bands** | Quarters of the scored tracts, not stages: under 37, 37–46, 46–56, 56 and over (`DVI_BINS` in `utils/math.js`). Affluent regions are capped at 20. |
 | **Anchor Density** | `surviving_businesses / (surviving + closed)`. Ratio 0–1. Badge: Strong (>70%), Eroding (40–70%), Critical (<40%). |
 | **Legacy Business** | Culturally significant business with `culture`, `type`, `est`, `lat/lng`. 45 operating + 68 closed. |

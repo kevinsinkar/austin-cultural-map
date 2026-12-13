@@ -308,7 +308,7 @@ rank of rise  = (scored tracts with a smaller rise since 2000) ÷ (scored tracts
 | Equity | The stage now, and whether any listing is nearby (2.4) |
 | Matrix | Vulnerable now (1.4), vulnerable in 2000, and whether the rise since 2000 is high (1.6) |
 
-### 3.2 Pressure score (Compare view)
+### 3.2 Pressure score (Compare view; weights set on Plan & weights)
 
 **Source: this site's own.** The weights and ceilings were set by judgment. No source is recorded for them (§12.4).
 

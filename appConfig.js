@@ -25,8 +25,27 @@ export const PRESENTER_MODE = import.meta.env.MODE === "presenter";
 // that reads as a ranking of neighborhoods by risk) out of it.
 const PUBLIC_VIEWS = ["map", "card"];
 
-const ALL_VIEWS = ["map", "card", "outreach", "plan", "history", "compare", "triage", "timeline"];
+// "home" is the presenter start page, "weights" the pressure-score weights
+// page and "audit" the equity audit page; all exist only in presenter mode.
+const ALL_VIEWS = ["home", "map", "card", "outreach", "audit", "plan", "weights", "history", "compare", "triage", "timeline"];
 
 export const ALLOWED_VIEWS = PRESENTER_MODE ? ALL_VIEWS : PUBLIC_VIEWS;
 
 export const isViewAllowed = (view) => ALLOWED_VIEWS.includes(view);
+
+// Where the site opens when the address names no view: the start page in
+// presenter mode, the map on the public site.
+export const HOME_VIEW = PRESENTER_MODE ? "home" : "map";
+
+// The presenter walkthrough, in the order the menu shows it. The numbers on
+// the menu, the start page and the "next" link under each view all come
+// from this list (components/Header.jsx, PresenterHome.jsx, WalkthroughBar.jsx).
+export const WALKTHROUGH = [
+  { key: "map", label: "Map", group: "Explore" },
+  { key: "history", label: "History", group: "Explore" },
+  { key: "compare", label: "Compare", group: "Explore" },
+  { key: "triage", label: "Where to look", group: "Decide" },
+  { key: "outreach", label: "Outreach", group: "Decide" },
+  { key: "audit", label: "Equity audit", group: "Decide" },
+  { key: "weights", label: "Plan & weights", group: "Decide" },
+];

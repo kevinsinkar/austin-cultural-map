@@ -40,6 +40,20 @@ if (fs.existsSync(privateFile)) {
   if (leaked.length) problems.push(`${leaked.length} outreach contact detail(s) in the bundle, e.g. ${leaked.slice(0, 3).join(", ")}`);
 }
 
+// 2b. The equity audit summary (also git-ignored) must not appear either.
+//     Its longer free-text cells are searched for, word for word.
+const auditFile = path.join(root, "private", "equity_audit.json");
+if (fs.existsSync(auditFile)) {
+  const audit = JSON.parse(fs.readFileSync(auditFile, "utf8"));
+  const texts = [
+    ...(audit.tracker?.areas || []).map((a) => a.data),
+    ...(audit.tracker?.references || []),
+    ...(audit.files || []).map((f) => f.name),
+  ].filter((t) => typeof t === "string" && t.length >= 30);
+  const leaked = texts.filter((t) => bundle.includes(t));
+  if (leaked.length) problems.push(`${leaked.length} equity audit text(s) in the bundle, e.g. "${leaked[0].slice(0, 60)}"`);
+}
+
 // 3. Presenter-only views must not ship. Each marker is a string that only
 //    that view's code contains.
 const MARKERS = {
@@ -52,6 +66,9 @@ const MARKERS = {
   "Agenda (internal roadmap)": "Next on the Agenda",
   "History view": "Read the full record",
   "Strategic Plan view": "Strategic Pillars",
+  "Weights page": "Weight the pressure score",
+  "Presenter start page": "presenter-home-v1",
+  "Equity audit page": "equity-audit-v1",
   "Compare view": "Compare two places",
 };
 for (const [view, marker] of Object.entries(MARKERS)) {
