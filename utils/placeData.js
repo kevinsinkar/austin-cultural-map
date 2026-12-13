@@ -25,9 +25,10 @@ import { aggregateNeighborhood } from "./aggregation";
 import { tractPlace, neighborhoodPlace } from "./places";
 
 const NEAR_DEG = 0.012; // about 1.3 km — the radius used for "nearby" PA items
-// Listings with no place of their own ("Citywide", "N/A") are pinned to a
-// generic downtown point in the source data. They are not near anything.
-const HAS_PLACE = (item) => !/^\s*(citywide|n\/a)/i.test(item.address || "");
+// Listings with no place of their own ("Citywide", "Statewide", "N/A") are
+// pinned to a generic downtown point in the source data. They are not near
+// anything.
+const HAS_PLACE = (item) => !/^\s*(citywide|statewide|n\/a)/i.test(item.address || "");
 /** Preservation Austin listings that name a place (an address or an area). */
 export const PA_PLACED = PA_ALL.filter((i) => i.lat && i.lng && HAS_PLACE(i));
 

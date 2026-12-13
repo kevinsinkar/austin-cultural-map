@@ -33,6 +33,24 @@ export default function TimeBar({ year, setYear, isPlaying, setIsPlaying, onOpen
     };
   }, [openTick]);
 
+  // Marks for neighbouring years overlap on a narrow screen: a year is about
+  // 9px wide on a phone and a mark's button is 20px, so the button for the
+  // later year covers the line of the earlier one. A click or tap therefore
+  // opens the mark whose line is nearest the pointer, not whichever button
+  // lies on top. A keyboard press (no pointer position) opens its own mark.
+  const nearestTick = (clientX, own) => {
+    const row = tickRowRef.current;
+    if (!row) return own;
+    const { left, width } = row.getBoundingClientRect();
+    let best = own;
+    let bestGap = Infinity;
+    TIMELINE_EVENTS.forEach((evt, i) => {
+      const gap = Math.abs(left + (pctOf(evt.year) / 100) * width - clientX);
+      if (gap < bestGap) { bestGap = gap; best = i; }
+    });
+    return best;
+  };
+
   const fill = pctOf(year);
   // The map only changes at census years; say which one a slider year shows.
   const dataYear = stageDataYear(year);
@@ -121,7 +139,10 @@ export default function TimeBar({ year, setYear, isPlaying, setIsPlaying, onOpen
             <span key={i} style={{ position: "absolute", left: `${pct}%`, top: 0, transform: "translateX(-50%)" }}>
               <button
                 type="button"
-                onClick={() => setOpenTick(isOpen ? null : i)}
+                onClick={(e) => {
+                  const pick = e.detail > 0 ? nearestTick(e.clientX, i) : i;
+                  setOpenTick(openTick === pick ? null : pick);
+                }}
                 aria-expanded={isOpen}
                 aria-label={`${evt.year}: ${evt.label}`}
                 title={`${evt.year}: ${evt.label}`}

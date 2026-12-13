@@ -573,7 +573,7 @@ export default function AustinCulturalMap() {
       {/* Footer: the data date, not the time the page happened to load */}
       <footer className="app-footer" role="contentinfo">
         <p>
-          Austin's Shifting Ground · Census figures: {LATEST_SURVEY} survey · Other layers updated November 2026 ·
+          Austin's Shifting Ground · Census figures: {LATEST_SURVEY} survey · Other layers updated December 2026 ·
           Sources: U.S. Census Bureau, City of Austin, Austin Transit Partnership, BASTA Austin, UT “Uprooted,”
           community inventories
         </p>

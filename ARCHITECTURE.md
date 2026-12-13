@@ -113,7 +113,7 @@ austin-cultural-map/
 │   ├── interim_property.js       # Pass-through from normalised property rows
 │   ├── interim_socioeconomic.js  # Joins socio+property+demo via auditedData Maps
 │   ├── businesses.js       # Static legacy business data (45 operating, 68 closed)
-│   ├── preservationAustin.js  # PA grants, merit awards, legacy businesses, advocacy (181 entries)
+│   ├── preservationAustin.js  # PA grants, merit awards, legacy businesses, advocacy (183 entries)
 │   ├── constants.js        # REGION_NAMES, SNAP_YEARS, PLAY_YEARS, DEMO_COLORS
 │   ├── final_updated_regions.js  # Canonical GeoJSON (269 regions, full-precision polygons). SOURCE ONLY —
 │   │                        #   not imported by the app; scripts/build_map_shapes.mjs reads it
@@ -260,7 +260,7 @@ data/preservationAustin.js         ★ STANDALONE — no dependencies on phase1 
 - 2005 data is linearly interpolated from 2000 and 2010
 
 ### preservationAustin.js (Preservation Austin Overlay)
-- **Entries**: 181 total across 4 categories
+- **Entries**: 183 total across 4 categories
 - **Grants** (72): `id`, `name`, `lat`, `lng`, `type:"grant"`, `year`, `category`, `amount`, `recipient`, `description`, `address`
 - **Merit Awards** (41): same shape, `type:"merit_award"`, no `amount`
 - **Legacy Businesses** (33): same shape, `type:"legacy_business"`, no `amount`
@@ -568,7 +568,7 @@ The root component (`index.jsx`) renders one of four views based on `viewMode` s
 | **Anchor Density** | `surviving_businesses / (surviving + closed)`. Ratio 0–1. Badge: Strong (>70%), Eroding (40–70%), Critical (<40%). |
 | **Legacy Business** | Culturally significant business with `culture`, `type`, `est`, `lat/lng`. 45 operating + 68 closed. |
 | **Triage Lenses** | Trajectory (where change is moving now), Equity (where vulnerable residents live and where Preservation Austin's listings are), Matrix (vulnerability against the housing market). Each lens sorts every tract into a group by a stated rule; there is no score. See DATA_METHODOLOGY.md §6. |
-| **Preservation Austin** | Overlay layer showing 181 entries: grants ($284K+ since 2016), merit awards (2022–2026), Legacy Business Month participants (2023–2026), and advocacy milestones. |
+| **Preservation Austin** | Overlay layer showing 183 entries: grants ($284K+ since 2016), merit awards (2022–2026), Legacy Business Month participants (2023–2026), and advocacy milestones. |
 | **Census Data** | Real Census Bureau data fetched via API. Demographics from Decennial SF1 (2000, 2010, 2020) and ACS 5-Year (2010, 2015, 2020, 2024). Race variables use Not-Hispanic-by-Race tables (P004/P005) to avoid double-counting. |
 | **Tract Rosetta** | `region_tract_rosetta.json` maps region_id ↔ Census tract code (tractce22) ↔ full GEOID. Essential for Census API queries. |
 

@@ -103,7 +103,7 @@ A newer release is a one-line change: `LATEST_ACS` in `scripts/lib/census.mjs`, 
 | Preservation Austin Grants | 72 | Preservation Austin annual reports (2016–2025) | Feb 2026 |
 | PA Merit Awards | 53 | Preservation Austin's Preservation Merit Awards (2022–2026) | Nov 2026 |
 | PA Legacy Business Month | 43 | Preservation Austin's Legacy Business Month (2023–2026) | Nov 2026 |
-| PA Advocacy Milestones | 13 | Preservation Austin's published announcements | Nov 2026 |
+| PA Advocacy Milestones | 15 | Preservation Austin's published announcements | Dec 2026 |
 | Music/Nightlife Venues | 20 snapshots | Austin Music Census, SXSW venue data, Red River Cultural District records | Mar 2026 |
 | Construction Permits | 191,099 new construction (44,266 commercial) | City of Austin Issued Construction Permits (dataset `3syk-w9eu`) | Mar 2026 |
 | Planned light rail (Phase 1) | 1 branched line (9.7 miles as drawn), 15 stations | Austin Transit Partnership's public map layers: "Light Rail Route" (edited Jul 2026) and "Light Rail Stations (Phase 1)" (edited Oct 2026) | Nov 2026 |
@@ -147,6 +147,14 @@ Preservation Austin publishes no addresses for award sites, so each award's plac
 | Emily Little, FAIA | Citywide (not counted toward any tract) | An award to a person |
 
 Addresses were turned into coordinates with the Census Bureau's public geocoder. It put two addresses on the wrong side of Congress Avenue (201 W Cesar Chavez St and 701 E 6th St); those two points come from OpenStreetMap. Paredes Middle School's point is also OpenStreetMap's, which was about 1 km from the geocoder's.
+
+**Two 2025 milestones added and one reworded, December 2026.** Each rests on a page Preservation Austin published.
+
+- **Whitehall Cooperative, 2500 Nueces St.** City Council designated it a City landmark on October 9, 2025; Preservation Austin wrote in support (preservationaustin.org/news/austin-city-council-designates-whitehall-cooperative-as-a-historic-landmark, dated Oct 10, 2025; The Daily Texan, Oct 20, 2025). The point is the Census Bureau geocoder's for that address.
+- **Senate Bill 2639.** The bill would have required cities to pay damages to owners who do not consent to historic designation. The Senate passed it on May 15, 2025, and its last action is "left pending in committee" in the House on May 22 (Texas Legislature Online, bill history). Preservation Austin's page on the bill says it died (preservationaustin.org/news/protect-historic-preservation-sb2639). The record is filed as statewide, so it is not counted toward any tract.
+- **McFarland-McBee House, 3805 Red River St.** The record said Preservation Austin "moves into" the house in 2025. No page gives a move-in date. Its releases call the house its headquarters by October 31, 2025 (preservationaustin.org/news/preservation-texas-honor-award), and the grand opening was held on March 10, 2026 (preservationaustin.org/news/celebrating-the-grand-opening-of-the-mcfarland-mcbee-house, dated Mar 17, 2026). The record keeps the year 2025 and now says what those pages say.
+
+The Whitehall listing changes no count in the Equity lens (§6.3) or in the radius table (§12.4): every scored tract near it already had a nearer listing.
 
 Not corrected, and still open: 23 of the 45 operating businesses have no report of closing but were not confirmed open.
 
@@ -487,6 +495,7 @@ Some census tracts are administratively merged in this tool — a secondary trac
 - **Story card:** "Open the story card" in the place panel opens that place's full profile as its own page, with its own address (`#/card?tract=84` or `#/card?hood=montopolis`). It can be printed; a section is not split across sheets.
 - **Search:** neighborhoods, census tracts (by name or number) and tracked cultural anchors are matched in the browser. A street address is resolved by OpenStreetMap's Nominatim service, only when the person chooses "Look up … as a street address"; the address is then assigned to the census tract whose polygon contains it.
 - **Time slider:** moves from 1990 to 2026 in 1-year increments. The map opens on 2026, the present, where every dated layer is complete; the stage colors there are the 2024 reading, and the time bar names the survey beside the year. Past 2024 the stages stay as they are and only the dated layers change (business closures, school closures, Preservation Austin listings).
+- **Key moments:** the marks under the slider open short notes on city policy (`TIMELINE_EVENTS` in `data/constants.js`). Two were added in December 2026. City Council's vote of May 22, 2025 to pay $104 million for the supports of decks over I-35 (KUT, May 22, 2025; Austin Chronicle, May 29, 2025, for the 8–2–1 count). The Federal Transit Administration's Record of Decision on light rail, January 16, 2026 (KUT and Community Impact, both Jan 16, 2026). Marks are placed by year, so the bar holds one per year. A click or tap opens the mark whose line is nearest the pointer: on a phone the buttons of neighbouring years overlap.
 
 ### Place Panel
 
@@ -610,7 +619,7 @@ Side-by-side comparison of two regions (or two neighborhoods in Neighborhoods mo
 ### Comparison Narrative (auto-generated)
 
 The narrative text below the charts is computed from:
-1. **Stage and score:** Names each tract's displacement stage in the 2020–2024 survey (§3.2), then gives both pressure scores for 2020 (§3.8).
+1. **Stage and score:** Names each tract's displacement stage in the 2020–2024 survey (§3.2), then gives both pressure scores for the same survey (§3.8). Before December 2026 the sentence, and the table's score row, gave the 2020 score beside 2024 figures.
 2. **Home value gap:** If `|homeA - homeB| > $100,000`, notes which has higher values.
 3. **Business closures:** Counts `LEGACY_CLOSED` per region, identifies dominant cultural affiliation of losses (e.g., "predominantly African American" or "Mexican American").
 
@@ -644,7 +653,7 @@ The lenses use the stage and its three tests (§3.1) for the 2020–2024 survey,
 | Shifted, yes or no | Yes when at least 2 of the 4 z-scores are above 0.5 and the index is 0.5 or more (the rule of test 2) | |
 | Value rise since 2011–2015 | (value now − value then) ÷ value then × 100. "Fast" is above the 60th percentile of scored tracts: +155% for home values, +67% for rents | ACS B25077; B25064 where fewer than 50 homes are owned |
 | Rank of the rise since 2000 | (number of scored tracts with a smaller rise) ÷ (scored tracts − 1) × 100. Above 60 is the "high" of test 3 | 2000 SF3 H085 / ACS B25077 (H063 / B25064 for rent) |
-| Preservation Austin listings nearby | Count of listings less than 0.012 degrees (about 1.3 km) from the tract's center point | `data/preservationAustin.js`: 181 published listings, of which 19 are filed as citywide and one has no published location; those 20 are not counted |
+| Preservation Austin listings nearby | Count of listings less than 0.012 degrees (about 1.3 km) from the tract's center point | `data/preservationAustin.js`: 183 published listings, of which 19 are filed as citywide, one as statewide and one has no published location; those 21 are not counted |
 | Black + Hispanic share since 2000 | Share in 2024 − share in 2000, in percentage points (2010 where a tract has no 2000 figure) | `data/phase1_output/audited_demographics_normalized.json` (§1.1) |
 | Tracked businesses | Count of legacy businesses in the tract, open and closed | `data/businesses.js` (§1.2) |
 
@@ -709,7 +718,7 @@ The first three groups each carry a question for the committee, shown when the g
 
 - **The recent shift compares two samples.** A single tract's shift can be survey noise. The groups are lists to look into, not forecasts.
 - **Boundaries.** 143 of the 269 tracts had different boundaries in 2010. Their 2011–2015 figures are estimates carried from the earlier tracts (§3.3) and are marked ≈ in the table. A shift was found in 26% of those tracts and in 29% of the tracts with unchanged boundaries, so carrying does not appear to create shifts, but any one carried tract can be wrong.
-- **Listings are the published record.** They are not everything Preservation Austin has done. 20 of 181 are not counted toward any tract (19 are citywide and one has no published location); 43 more are placed at the center of a neighborhood or area, not at a street address. "Nearby" is measured from the tract's center, so a listing inside a large tract can fall outside the 1.3 km. The 1.3 km is not from research; §12.4 shows how the counts move with it.
+- **Listings are the published record.** They are not everything Preservation Austin has done. 21 of 183 are not counted toward any tract (19 are citywide, one is statewide and one has no published location); 43 more are placed at the center of a neighborhood or area, not at a street address. "Nearby" is measured from the tract's center, so a listing inside a large tract can fall outside the 1.3 km. The 1.3 km is not from research; §12.4 shows how the counts move with it.
 - **Tracked businesses** reflect where inventories were done (§1.2). No group rule uses them.
 - **Tracts only.** The lenses are not offered for neighborhoods.
 - **A group is not a stage.** Where a group's rule and the stage differ (31 tracts were vulnerable in 2000, are not now and have fast-rising values; 26 are in continued loss), the difference is the extra conditions of §3.2.

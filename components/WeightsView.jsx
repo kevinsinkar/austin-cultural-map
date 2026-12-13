@@ -271,8 +271,8 @@ export default function WeightsView({ weights, onApply, dviVersion, compA, compB
             )}
             <p className="weights-caption">
               Pressure score, {LATEST_SURVEY} census survey. Compare draws the score for these
-              two places over time and lets you choose any other pair. Its table lists the
-              2020 score, so the figures there differ from these.
+              two places over time, lists this same figure in its table, and lets you choose
+              any other pair.
             </p>
             <button type="button" className="btn-outline" onClick={() => onGo("compare")}>
               See the score in Compare

@@ -264,7 +264,7 @@ nearby = √( (listing latitude − tract center latitude)² + (listing longitud
 
 | Term | Data |
 |------|------|
-| Listings | Preservation Austin's published grants, merit awards, Legacy Business Month listings and advocacy milestones, compiled in `data/preservationAustin.js` (181). Listings filed as citywide (19), and one whose location is not published, are not counted as near any place |
+| Listings | Preservation Austin's published grants, merit awards, Legacy Business Month listings and advocacy milestones, compiled in `data/preservationAustin.js` (183). Listings filed as citywide (19) or statewide (1), and one whose location is not published, are not counted as near any place |
 | Tract center | The center point of the tract's shape, `data/regionIndex.js` |
 
 0.012 degrees is about 1.3 km.

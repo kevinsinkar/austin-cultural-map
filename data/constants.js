@@ -74,6 +74,18 @@ export const TIMELINE_EVENTS = [
     blurb: "The “Agent of Change” principle put sound-mitigation responsibility on new residential development built near existing music venues, a protection venues had sought for years.",
     callout: "Agent of Change (2024) shifts sound-mitigation costs onto new development near venues.",
   },
+  // The two marks below carry no `callout`: no view reads that field now
+  // (the panel that showed it, RegionDetailPanel.jsx, is not mounted). Marks
+  // are placed by year: two in one year would sit on top of each other.
+  {
+    year: 2025, label: "I-35 Deck Supports Funded", affects: "citywide",
+    historyEventId: "EV_2024_I35_CAPEX_CENTRAL",
+    blurb: "On May 22, 2025, City Council voted to pay $104 million for support columns that would let decks be built over the widened and lowered I-35: from Cesar Chavez to Seventh streets, from 11th to 12th streets, and two smaller crossings between 41st Street and the Red Line. The vote paid for the supports only. Money for the decks themselves was left to be found.",
+  },
+  {
+    year: 2026, label: "Light Rail Clears Federal Review", affects: "citywide",
+    blurb: "On January 16, 2026, the Federal Transit Administration issued its Record of Decision on the environmental review of Austin's light rail. It lets Austin Transit Partnership move on to detailed design, moving utilities and acquiring property for the 9.8-mile, 15-station first phase. It does not settle the federal grant sought for up to half the cost.",
+  },
 ];
 
 // ── Years ──

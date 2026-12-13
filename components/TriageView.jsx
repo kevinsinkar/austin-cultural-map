@@ -386,7 +386,7 @@ export default function TriageView({ onLocateOnMap, lens: lensProp, setLens: set
       {lensKey === "equity" && (
         <p className="triage-note">
           A listing is what Preservation Austin has published, not everything it has done. Of {PA_LISTING_COUNTS.all} listings,{" "}
-          {PA_LISTING_COUNTS.all - PA_LISTING_COUNTS.placed} are citywide and not counted, and {PA_LISTING_COUNTS.areaOnly} are placed at the
+          {PA_LISTING_COUNTS.all - PA_LISTING_COUNTS.placed} are citywide or statewide and not counted, and {PA_LISTING_COUNTS.areaOnly} are placed at the
           center of a neighborhood or area, not at a street address. "No listing nearby" describes the record, not the
           organization's intent.
         </p>

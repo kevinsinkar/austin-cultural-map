@@ -27,6 +27,14 @@ function makeMeasuredDot(regionId, color) {
   };
 }
 
+// The pressure score for the latest survey, the survey every other row of
+// the side-by-side table is from. Null where that survey has no row for the
+// tract, so an earlier score is never shown under the latest survey's name.
+function latestScore(regionId) {
+  const point = (AUDITED_DVI_LOOKUP[regionId] || []).find((p) => p.year === LATEST_YEAR);
+  return point ? point.dvi : null;
+}
+
 // How a census tract is named in the pickers and on the charts: the same
 // title the map uses, plus the tract number so two tracts in one
 // neighborhood can be told apart. No internal ids.
@@ -107,8 +115,8 @@ export default function ComparisonView({ compA, setCompA, compB, setCompB, weigh
 
   const compNarrative = useMemo(() => {
     // --- Part 1: DVI and Home Value Analysis (Existing Logic) ---
-    const dA = interpolateDvi(idA, 2020);
-    const dB = interpolateDvi(idB, 2020);
+    const dA = latestScore(idA);
+    const dB = latestScore(idB);
     const sA = SOCIOECONOMIC.find((s) => s.region_id === idA && s.year === LATEST_YEAR);
     const sB = SOCIOECONOMIC.find((s) => s.region_id === idB && s.year === LATEST_YEAR);
     let t = "";
@@ -122,7 +130,9 @@ export default function ComparisonView({ compA, setCompA, compB, setCompB, weigh
       return s.cls.key === "none" ? "is not in a displacement stage" : `is in the “${s.cls.label}” stage`;
     };
     t += `In the latest census survey, ${nameA} ${stageText(idA)} and ${nameB} ${stageText(idB)}. `;
-    t += `Their pressure scores for 2020 are ${dA.toFixed(0)} and ${dB.toFixed(0)} out of 100. `;
+    if (dA != null && dB != null) {
+      t += `Their pressure scores for the same survey are ${dA.toFixed(0)} and ${dB.toFixed(0)} out of 100. `;
+    }
     if (sA && sB) {
       const d = Math.abs(sA.homeValue - sB.homeValue);
       if (d > 100000) {
@@ -404,13 +414,16 @@ export default function ComparisonView({ compA, setCompA, compB, setCompB, weigh
                 const ancA = calcAnchorDensity(idA);
                 const ancB = calcAnchorDensity(idB);
                 const fmtAnc = (v) => v != null ? `${(v * 100).toFixed(0)}%` : "—";
+                const scoreA = latestScore(idA);
+                const scoreB = latestScore(idB);
+                const fmtScore = (v) => (v != null ? v.toFixed(1) : "—");
                 const stageLabel = (id) => {
                   const s = stageFor({ kind: "tract", id }, LATEST_YEAR);
                   return !s ? "—" : s.cls.label;
                 };
                 return [
                   { l: `Displacement stage (${LATEST_SURVEY} survey)`, a: stageLabel(idA), b: stageLabel(idB), d: "—" },
-                  { l: "Pressure score (2020)", a: interpolateDvi(idA, 2020).toFixed(1), b: interpolateDvi(idB, 2020).toFixed(1), d: (interpolateDvi(idA, 2020) - interpolateDvi(idB, 2020)).toFixed(1) },
+                  { l: `Pressure score (${LATEST_SURVEY} survey)`, a: fmtScore(scoreA), b: fmtScore(scoreB), d: scoreA != null && scoreB != null ? (scoreA - scoreB).toFixed(1) : "—" },
                   { l: "Anchor Density", a: fmtAnc(ancA), b: fmtAnc(ancB), d: ancA != null && ancB != null ? `${((ancA - ancB) * 100).toFixed(0)}pp` : "—" },
                   { l: "Income", a: `$${(sA.incomeAdj / 1000).toFixed(0)}k`, b: `$${(sB.incomeAdj / 1000).toFixed(0)}k`, d: `$${((sA.incomeAdj - sB.incomeAdj) / 1000).toFixed(0)}k` },
                   { l: "Home Value", a: `$${(sA.homeValue / 1000).toFixed(0)}k`, b: `$${(sB.homeValue / 1000).toFixed(0)}k`, d: `$${((sA.homeValue - sB.homeValue) / 1000).toFixed(0)}k` },
