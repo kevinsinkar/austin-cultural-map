@@ -6,6 +6,7 @@ import {
 import { HOLC_GRADES, HOLC_ATTRIBUTION } from "../data/history/holc";
 import { PRESENTER_MODE } from "../appConfig";
 import { LIGHT_RAIL_SOURCE } from "../data/projectConnect";
+import { PERMIT_MEASURES, PERMIT_SOURCE, permitYearIndex, permitRadius, permitDate } from "../utils/permits";
 
 /**
  * MapLegend — the colour key, as a strip above the map.
@@ -57,6 +58,65 @@ function Group({ title, children }) {
 
 const itemStyle = { display: "inline-flex", alignItems: "center", gap: 5, fontSize: 13, color: "#1a1a1a", whiteSpace: "nowrap" };
 
+/**
+ * Key and controls for the City permits layer: which count the circles show
+ * (homes or demolitions; still open or issued in the slider's year), what a
+ * circle's size stands for, what is missing, and the source.
+ */
+function PermitsKey({ year, permits, failed, measure, setMeasure, basis, setBasis }) {
+  if (failed) {
+    return <Group title="City permits"><span style={itemStyle}>The permit counts could not be loaded.</span></Group>;
+  }
+  if (!permits) {
+    return <Group title="City permits"><span style={{ ...itemStyle, color: "var(--muted)" }}>Loading the counts…</span></Group>;
+  }
+  const yi = permitYearIndex(permits, year);
+  const shownYear = permits.years[yi];
+  const m = PERMIT_MEASURES[measure];
+  const asOf = permitDate(permits.retrieved);
+  const isLastYear = yi === permits.years.length - 1;
+  const missingShare = 1 - permits.placedShare[measure][yi];
+  const chip = (on, label, onClick, swatch) => (
+    <button type="button" key={label} onClick={onClick} aria-pressed={on} className="map-legend-chip" style={{ opacity: on ? 1 : 0.55, fontWeight: on ? 600 : 400 }}>
+      {swatch}{label}
+    </button>
+  );
+  const subject = measure === "homes" ? "Homes on new-construction permits" : "Demolition permits";
+  const sentence = basis === "open"
+    ? `${subject} the City has approved and not yet closed out, as of ${asOf}.`
+    : `${subject} the City issued in ${shownYear}${isLastYear ? ` (to ${permitDate(permits.latestIssue)})` : ""}.`;
+  const openMissing = measure === "homes" ? permits.openUnplaced.newPermits : permits.openUnplaced.demos;
+  const gap = basis === "open"
+    ? (openMissing > 0 ? ` ${openMissing.toLocaleString()} open ${measure === "homes" ? "new-construction" : "demolition"} permit${openMissing === 1 ? " has" : "s have"} no map point in the City's file and ${openMissing === 1 ? "is" : "are"} not shown.` : "")
+    : (missingShare >= 0.05 ? ` About ${Math.round(missingShare * 100)}% of ${shownYear}'s ${measure === "homes" ? "new-construction" : "demolition"} permits have no map point in the City's file and are not shown.` : "");
+  return (
+    <Group title="City permits">
+      <span role="group" aria-label="Which permits" style={{ display: "inline-flex", gap: 6, flexWrap: "wrap" }}>
+        {Object.values(PERMIT_MEASURES).map((x) => chip(measure === x.key, x.label, () => setMeasure(x.key), <Swatch color={x.color} round size={10} />))}
+      </span>
+      <span role="group" aria-label="Which period" style={{ display: "inline-flex", gap: 6, flexWrap: "wrap" }}>
+        {chip(basis === "open", "Still open", () => setBasis("open"))}
+        {chip(basis === "year", `Issued in ${shownYear}`, () => setBasis("year"))}
+      </span>
+      <span style={{ ...itemStyle, gap: 8 }} aria-label={`Circle size: ${m.sizes.join(", ")}`}>
+        {m.sizes.map((n) => {
+          const r = permitRadius(measure, n);
+          return (
+            <span key={n} style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+              <svg width={r * 2 + 2} height={r * 2 + 2} aria-hidden="true"><circle cx={r + 1} cy={r + 1} r={r} fill={m.color} fillOpacity="0.55" stroke="#8a8580" strokeWidth="0.75" /></svg>
+              {n.toLocaleString()}
+            </span>
+          );
+        })}
+      </span>
+      <span className="map-legend-note">
+        {sentence} One circle per census tract; a larger circle is a larger count.{gap} A permit is an approval,
+        not proof that the work happened. Source: {PERMIT_SOURCE}.
+      </span>
+    </Group>
+  );
+}
+
 export default function MapLegend({
   year,
   showRegions,
@@ -65,6 +125,13 @@ export default function MapLegend({
   showHolc,
   showPreservationAustin,
   showOutreach,
+  showPermits,
+  permits,
+  permitsFailed,
+  permitMeasure,
+  setPermitMeasure,
+  permitBasis,
+  setPermitBasis,
   paFilter,
   setPaFilter,
   open,
@@ -146,6 +213,18 @@ export default function MapLegend({
               </button>
             ))}
           </Group>
+        )}
+
+        {showPermits && (
+          <PermitsKey
+            year={year}
+            permits={permits}
+            failed={permitsFailed}
+            measure={permitMeasure}
+            setMeasure={setPermitMeasure}
+            basis={permitBasis}
+            setBasis={setPermitBasis}
+          />
         )}
 
         {PRESENTER_MODE && showOutreach && (

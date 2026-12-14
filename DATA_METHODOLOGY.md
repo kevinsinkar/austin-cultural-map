@@ -105,7 +105,7 @@ A newer release is a one-line change: `LATEST_ACS` in `scripts/lib/census.mjs`, 
 | PA Legacy Business Month | 43 | Preservation Austin's Legacy Business Month (2023–2026) | Nov 2026 |
 | PA Advocacy Milestones | 15 | Preservation Austin's published announcements | Dec 2026 |
 | Music/Nightlife Venues | 20 snapshots | Austin Music Census, SXSW venue data, Red River Cultural District records | Mar 2026 |
-| Construction Permits | 191,099 new construction (44,266 commercial) | City of Austin Issued Construction Permits (dataset `3syk-w9eu`) | Mar 2026 |
+| City permits (map layer, §4.4) | 215,895 new-construction and demolition building permits, 1990 to Dec 11, 2026, as counts per tract | City of Austin Issued Construction Permits (dataset `3syk-w9eu`) | Dec 2026 |
 | Planned light rail (Phase 1) | 1 branched line (9.7 miles as drawn), 15 stations | Austin Transit Partnership's public map layers: "Light Rail Route" (edited Jul 2026) and "Light Rail Stations (Phase 1)" (edited Oct 2026) | Nov 2026 |
 
 **Business data coverage note:** The 113 tracked businesses (45 operating + 68 closed) are concentrated in East Austin, South Lamar, and downtown — areas where Preservation Austin and community partners have conducted inventories. 226 of the 269 tracts have no tracked business. This reflects survey coverage, not an absence of culturally significant businesses. The Triage view (§6) shows tracked-business counts for reference; none of its group rules depends on them.
@@ -583,6 +583,31 @@ Choosing a name outlines the City boundary and opens a card listing the census t
 | Business pins (green/gray) | `LEGACY_OPERATING`, `LEGACY_CLOSED` | Circle markers filtered by year. Green = operating, gray = closed. |
 | Preservation Austin dots | `PA_ALL` | Color-coded by type: grant = purple (#7c3aed), merit award = blue (#2563eb), legacy business = amber (#d97706), advocacy = green (#059669). Filtered by type sub-toggles and year slider. Listings that share a point are one dot whose card lists them all (20 points hold 56 listings: a repeat address, or the center of a neighborhood). The 20 listings with no place of their own (citywide and statewide work, publications, awards to people) are filed at one downtown point and drawn there as a single ring, not a dot; its card says they belong to no one place. Before December 2026 each listing had its own dot, and only the top one on a point could be opened. |
 | Planned light rail | `PROJECT_CONNECT_LINES`, `LIGHT_RAIL_STATIONS` in `data/projectConnect.js` | The Phase 1 route (dashed, because it is not built) and its 15 stations, from Austin Transit Partnership's published layers (§1.2). The layer's unfunded extensions are not drawn. |
+| City permits circles | `data/permits.json` (loaded when the layer is switched on) | One see-through circle per census tract at its center point; its area stands for a count (§4.4). New homes are cyan (#0891b2), demolitions magenta (#a21caf). The two were checked for color-vision separation and contrast. Hovering gives the number; selecting a circle gives every count for the tract. |
+
+### 4.4 City Permits Layer
+
+The "City permits: new homes, demolitions" layer shows, per census tract, building permits the City of Austin has issued. It is a record of approvals. It is not part of the stages or of the pressure score.
+
+**Source and credit.** City of Austin, *Issued Construction Permits* (data.austintexas.gov, dataset `3syk-w9eu`; public domain), fetched December 13, 2026; the latest issue date in it is December 11, 2026. The legend and every card on the map name the source. `npm run build:permits` (`scripts/build_permits.mjs`) rebuilds `data/permits.json`; add `-- --refresh` to fetch the City's file again.
+
+**No personal details.** The City's file carries contractors' and applicants' names, phone numbers and addresses. The build script never asks for those columns, and `data/permits.json` holds counts per tract only: no name, phone number, address or point. The script stops if anything but a number would be written under a tract.
+
+**What is counted.** These rules are this site's own (§12.4).
+
+| Figure | Rule |
+|--------|------|
+| Permits used | Building permits whose work class is "New" or "Demolition": 215,895 rows |
+| Left out | A permit that never authorized work: status void, withdrawn, cancelled, aborted or pending (8,957) |
+| New homes | The City's housing-units figure, summed over new-construction permits. Apartment buildings are filed as commercial permits, so no permit class is left out |
+| Demolitions | A count of demolition permits. The work class includes partial demolitions; fewer than 1 in 100 descriptions say "partial" |
+| Still open | Status "Active" on the day the file was fetched: approved, and not yet closed out or expired. It does not change with the slider |
+| Issued in a year | The calendar year the City issued the permit. The card also says how many of a year's demolition permits were closed out as done (status "Final") |
+| Tract | The tract whose shape (as the map draws it) contains the permit's point. 2,538 permits fall outside the mapped tracts. 13 of the 269 tracts have no permit and no circle: they lie outside the area the City permits |
+
+**Missing points.** On the day of the fetch the City's file listed 29,000 of these permits with no latitude or longitude, about one in seven. Two fills were used, in this order. (1) An earlier full download of the same file (March 23, 2026) has the City's own point for 24,876 of them (`scripts/permit_points_from_download.py`). (2) The Census Bureau's geocoder matched the street address of 1,007 more; the addresses were sent to it and written nowhere. 3,117 permits still have no point and are not on the map: 966 of them are open new-construction permits and 2 are open demolition permits. Every year through 2025 is fully placed. For 2026, 99% of demolition permits are placed and 69% of new-construction permits, because many new homes are on streets newer than the geocoder's files. The legend says so whenever the year shown is missing more than 5%.
+
+**Reading it.** A permit is approval to build or to demolish. It is not proof that the work happened: 4,310 of the 19,934 demolition permits in the file expired without being closed out. A circle sits at the tract's center, not where the buildings are. Circle area grows with the count; homes and demolitions have separate scales, shown in the legend. Three permits list more than 1,500 homes each (2011, 2019, 2021); they are shown as the City recorded them. Counts in the 1990s are lower than later years partly because the City's electronic record is thinner there; the file was not checked against another count.
 
 ### Anchor Density Badge
 
@@ -921,7 +946,7 @@ After normalization, data is stored in pre-indexed Maps for constant-time access
 | U.S. Census Bureau — Decennial Census | Population, race/ethnicity, housing tenure | 1990, 2000, 2010, 2020 | data.census.gov |
 | U.S. Census Bureau — American Community Survey | All demographic, economic and housing fields, including home values, rents, unemployment and SNAP participation | 5-year surveys 2006–2010, 2011–2015, 2016–2020 and 2020–2024 | api.census.gov |
 | City of Austin — Neighborhood Planning Areas | NPA boundary polygons (95 areas) | Current as of Mar 2026 | data.austintexas.gov (dataset `inrm-c3ee`) |
-| City of Austin — Issued Construction Permits | New construction permit counts, commercial sqft | 2005–2025 | data.austintexas.gov (dataset `3syk-w9eu`) |
+| City of Austin — Issued Construction Permits | New-construction and demolition building permits, as counts per tract (§4.4). An earlier extract of permit counts and commercial square feet sits in the property file and is shown nowhere | 1990 to December 11, 2026 | data.austintexas.gov (dataset `3syk-w9eu`), fetched Dec 13, 2026 |
 | City of Austin — Equity-Based Preservation Plan | Policy framework, equity analysis | Adopted Nov 2024 | austintexas.gov |
 | BASTA Austin | Eviction filings by census tract and case outcome (received 2026-06-02 extract) | 2014–2025 | bastaaustin.org |
 
@@ -929,7 +954,7 @@ After normalization, data is stored in pre-indexed Maps for constant-time access
 | UT Austin "Uprooted" Study (Way, Mueller, Wegmann) | The three-part test behind the map's stages: Appendix 3, "Methodology for Mapping Gentrifying Neighborhoods in Austin" | 2018 | sites.utexas.edu/gentrificationproject |
 | Lisa Bates, "Gentrification and Displacement Study" (Portland) | The typology the UT study adapts | 2013 | portlandoregon.gov |
 | City of Austin — Displacement Risk Areas 2022 | The City's own classification of the same 269 tracts, shown beside each stage and used as a check (§3.6) | 2022 model, retrieved Nov 2026 | data.austintexas.gov (dataset `t8nv-zcp9`) |
-| U.S. Census Bureau — 2000 SF3 and ACS 5-year tables for the five-county region | Inputs to the stage tests (§3.1): education, income brackets, median family income, child poverty, home value, rent, college enrollment, group quarters | 2000, 2006–2010, 2011–2015, 2016–2020, 2019–2023 | api.census.gov |
+| U.S. Census Bureau — 2000 SF3 and ACS 5-year tables for the five-county region | Inputs to the stage tests (§3.1): education, income brackets, median family income, child poverty, home value, rent, college enrollment, group quarters | 2000, 2006–2010, 2011–2015, 2016–2020, 2020–2024 | api.census.gov |
 | U.S. Census Bureau — tract relationship files | Carrying 2000 and 2010 tract figures onto 2020 tracts | 2010, 2020 | www2.census.gov/geo |
 | Texas Legislature Online | Bill text and history for the state-legislation timeline layer (27 bills, 2006–2025) | 2000–2025 | capitol.texas.gov |
 
@@ -1094,6 +1119,16 @@ The counts depend on the radius. The pattern does not: at every radius, listings
 | Rank of the rise in value, 0 to 100 | A way to draw the published "top two fifths" line on one axis for home values and rents alike | |
 | Pressure score: three sub-indices weighted 35/35/30, eight components, fixed ceilings (§3.8) | Built in early 2026 as the site's first index. The project's history records no source for the weights or the ceilings | It follows present-day poverty far more closely than measured change (§3), which is why it no longer colors the map. Several ceilings do not sit where the earlier text said (§3.8) |
 | Anchor density = open ÷ (open + closed) tracked businesses | A simple survival ratio | Reflects where businesses were inventoried (§1.2) |
+
+**In the City permits layer (§4.4)**
+
+| Choice | Why | Not tested, or the effect |
+|--------|-----|---------------------------|
+| Which permits count: building permits with work class "New" or "Demolition"; void, withdrawn, cancelled, aborted and pending left out | To count approvals to build or to tear down, and nothing that was never authorized | Remodels and additions are left out, though they are also reinvestment. Expired permits are kept: the City approved them, and whether the work happened is unknown |
+| "Still open" = status Active on the day of the fetch | The plainest reading of approved and not finished | A permit can sit Active long after work stops |
+| A permit belongs to the tract whose drawn shape holds its point | The same shapes the map and the address search use | The drawn shapes are simplified by about 2 m, so a permit on a tract's edge can land next door |
+| Points missing from the City's file are filled from an earlier download, then from the Census geocoder | The City's own earlier point is the best substitute; the geocoder is the fallback | The geocoder misses new streets, so new construction in 2026 is undercounted most on the edges of the city (§4.4) |
+| Circle radius = 0.75 × √homes, or 3.2 × √demolition permits, held between 4 and 28 pixels | Area in proportion to the count, on a scale that fits each measure's range | The two scales differ, so a homes circle and a demolitions circle of one size do not mean the same number. Tracts above about 1,400 homes or 77 demolition permits share the largest circle |
 
 ### 12.5 References
 

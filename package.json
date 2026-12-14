@@ -16,6 +16,7 @@
     "build:stages": "node scripts/build_stages.mjs",
     "build:rail": "node scripts/build_light_rail.mjs",
     "build:audit": "python scripts/build_equity_audit.py",
+    "build:permits": "node scripts/build_permits.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "propagate": "node archive/data/propagateRegionIds.js"

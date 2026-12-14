@@ -2687,6 +2687,30 @@ button, input, select, textarea {
   .home-card, .weights-bar { transition: none; }
 }
 
+/* ── Map: City permits layer ── */
+.map-legend-note {
+  flex-basis: 100%;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #64615b;
+  max-width: 760px;
+}
+.permit-card-sub {
+  font-size: 12px;
+  color: #64615b;
+}
+.permit-card-row {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #e8e5e0;
+}
+.permit-card-note {
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #64615b;
+}
+
 /* ── Map: several Preservation Austin listings in one pin's card ── */
 .pa-popup-item {
   margin-top: 8px;

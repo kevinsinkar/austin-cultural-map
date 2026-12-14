@@ -120,6 +120,7 @@ export default function AustinCulturalMap() {
   const setShowProjectConnect = useCallback((v) => dispatch({ type: "setLayer", key: "projectConnect", value: v }), []);
   const setShowMusicVenues = useCallback((v) => dispatch({ type: "setLayer", key: "musicVenues", value: v }), []);
   const setShowDevPressure = useCallback((v) => dispatch({ type: "setLayer", key: "devPressure", value: v }), []);
+  const setShowPermits = useCallback((v) => dispatch({ type: "setLayer", key: "permits", value: v }), []);
   const setShowRegions = useCallback((v) => dispatch({ type: "setLayer", key: "regions", value: v }), []);
   const setShowPreservationAustin = useCallback((v) => dispatch({ type: "setLayer", key: "preservationAustin", value: v }), []);
   const setShowAisdSchools = useCallback((v) => dispatch({ type: "setLayer", key: "aisdSchools", value: v }), []);
@@ -129,7 +130,7 @@ export default function AustinCulturalMap() {
   const setShowAreaNames = useCallback((v) => dispatch({ type: "setLayer", key: "areaNames", value: v }), []);
   const {
     pins: showPins, projectConnect: showProjectConnect, musicVenues: showMusicVenues,
-    devPressure: showDevPressure, regions: showRegions,
+    devPressure: showDevPressure, permits: showPermits, regions: showRegions,
     preservationAustin: showPreservationAustin, aisdSchools: showAisdSchools, holc: showHolc,
     outreach: showOutreach, districts: showDistricts, areaNames: showAreaNames,
   } = layers;
@@ -518,6 +519,8 @@ export default function AustinCulturalMap() {
               setShowMusicVenues={setShowMusicVenues}
               showDevPressure={showDevPressure}
               setShowDevPressure={setShowDevPressure}
+              showPermits={showPermits}
+              setShowPermits={setShowPermits}
               showRegions={showRegions}
               setShowRegions={setShowRegions}
               showPreservationAustin={showPreservationAustin}

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import useAustinMap from "../hooks/useAustinMap";
+import usePermitsLayer from "../hooks/usePermitsLayer";
 import PlaceSummaryPanel from "./PlaceSummaryPanel";
 import AreaCard from "./AreaCard";
 import { loadAreaShapes } from "../data/shapes";
@@ -40,6 +41,8 @@ export default function MapView({
   setShowMusicVenues,
   showDevPressure,
   setShowDevPressure,
+  showPermits,
+  setShowPermits,
   showRegions,
   setShowRegions,
   showPreservationAustin,
@@ -110,7 +113,12 @@ export default function MapView({
     setAreaId(id);
   };
 
-  const { shapesLoading, shapesError, locateTract } = useAustinMap({
+  // City permits layer: which count the circles show. Kept here, not in the
+  // address: it is a way of looking at one layer, not a place or a year.
+  const [permitMeasure, setPermitMeasure] = useState("homes"); // "homes" | "demos"
+  const [permitBasis, setPermitBasis] = useState("open"); // "open" | "year"
+
+  const { leafletMapRef, shapesLoading, shapesError, locateTract } = useAustinMap({
     mapRef,
     year,
     activeRegionId,
@@ -142,6 +150,10 @@ export default function MapView({
     setActiveNeighborhoodId,
     flyToTarget,
     onFlyToHandled,
+  });
+
+  const { permits, permitsFailed } = usePermitsLayer({
+    leafletMapRef, show: showPermits, year, measure: permitMeasure, basis: permitBasis,
   });
 
   // ── Search results ──
@@ -212,6 +224,7 @@ export default function MapView({
       title: "Pressure",
       items: [
         { on: showProjectConnect, toggle: () => setShowProjectConnect(!showProjectConnect), label: "Planned light rail", icon: <svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 9L6 1L11 9" stroke="#2563eb" strokeWidth="1.5" fill="none" /></svg> },
+        { on: showPermits, toggle: () => setShowPermits(!showPermits), label: "City permits: new homes, demolitions", icon: <span style={{ width: 9, height: 9, borderRadius: "50%", background: "#0891b2", opacity: 0.75 }} aria-hidden="true" /> },
         { on: showDevPressure, toggle: () => setShowDevPressure(!showDevPressure), label: "Development pressure", icon: <span style={{ width: 9, height: 9, borderRadius: 2, border: "2px solid #fb923c" }} aria-hidden="true" /> },
       ],
     },
@@ -287,6 +300,13 @@ export default function MapView({
           showHolc={showHolc}
           showPreservationAustin={showPreservationAustin}
           showOutreach={showOutreach}
+          showPermits={showPermits}
+          permits={permits}
+          permitsFailed={permitsFailed}
+          permitMeasure={permitMeasure}
+          setPermitMeasure={setPermitMeasure}
+          permitBasis={permitBasis}
+          setPermitBasis={setPermitBasis}
           paFilter={paFilter}
           setPaFilter={setPaFilter}
           open={legendOpen}
