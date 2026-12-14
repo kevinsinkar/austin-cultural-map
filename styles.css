@@ -2687,6 +2687,26 @@ button, input, select, textarea {
   .home-card, .weights-bar { transition: none; }
 }
 
+/* ── Where to look: demolition permits near tracked places (presenter) ── */
+.permit-watch-body {
+  padding: 0 20px 18px;
+}
+.permit-watch-body .triage-note {
+  max-width: 820px;
+}
+.permit-watch-body table {
+  margin: 6px 0 10px;
+}
+
+/* ── Place panel: a second line under a figure ── */
+.fact-note {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: #64615b;
+}
+
 /* ── Map: City permits layer ── */
 .map-legend-note {
   flex-basis: 100%;

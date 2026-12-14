@@ -187,6 +187,7 @@ export function buildPlaceSummary(ref, year) {
     openCount: open.length,
     closedCount: closed.length,
     paNearCount: paNearTracts(ids).length,
+    tractIds: ids,
     tippingPoint: tippingPointFor(ids),
   };
 }

@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import PermitWatch from "./PermitWatch";
 import {
   ScatterChart, Scatter, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, ReferenceLine,
@@ -584,6 +585,8 @@ export default function TriageView({ onLocateOnMap, lens: lensProp, setLens: set
           </div>
         </div>
       </details>
+
+      <PermitWatch />
 
       <p className="triage-foot">
         Stages and figures: 2000 Census and American Community Survey {EARLIER_SURVEY} and {LATEST_SURVEY}, five-county Austin region.

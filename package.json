@@ -17,6 +17,8 @@
     "build:rail": "node scripts/build_light_rail.mjs",
     "build:audit": "python scripts/build_equity_audit.py",
     "build:permits": "node scripts/build_permits.mjs",
+    "build:watch": "node scripts/build_permit_watch.mjs",
+    "build:ages": "python -I scripts/build_permit_ages.py",
     "lint": "eslint .",
     "preview": "vite preview",
     "propagate": "node archive/data/propagateRegionIds.js"

@@ -81,14 +81,15 @@ function PermitsKey({ year, permits, failed, measure, setMeasure, basis, setBasi
       {swatch}{label}
     </button>
   );
-  const subject = measure === "homes" ? "Homes on new-construction permits" : "Demolition permits";
+  const subject = { homes: "Homes on new-construction permits", demos: "Demolition permits", remodels: "Home remodel and addition permits" }[measure];
+  const noun = { homes: "new-construction", demos: "demolition", remodels: "home remodel" }[measure];
   const sentence = basis === "open"
     ? `${subject} the City has approved and not yet closed out, as of ${asOf}.`
     : `${subject} the City issued in ${shownYear}${isLastYear ? ` (to ${permitDate(permits.latestIssue)})` : ""}.`;
-  const openMissing = measure === "homes" ? permits.openUnplaced.newPermits : permits.openUnplaced.demos;
+  const openMissing = measure === "homes" ? permits.openUnplaced.newPermits : permits.openUnplaced[measure] || 0;
   const gap = basis === "open"
-    ? (openMissing > 0 ? ` ${openMissing.toLocaleString()} open ${measure === "homes" ? "new-construction" : "demolition"} permit${openMissing === 1 ? " has" : "s have"} no map point in the City's file and ${openMissing === 1 ? "is" : "are"} not shown.` : "")
-    : (missingShare >= 0.05 ? ` About ${Math.round(missingShare * 100)}% of ${shownYear}'s ${measure === "homes" ? "new-construction" : "demolition"} permits have no map point in the City's file and are not shown.` : "");
+    ? (openMissing > 0 ? ` ${openMissing.toLocaleString()} open ${noun} permit${openMissing === 1 ? " has" : "s have"} no map point in the City's file and ${openMissing === 1 ? "is" : "are"} not shown.` : "")
+    : (missingShare >= 0.05 ? ` About ${Math.round(missingShare * 100)}% of ${shownYear}'s ${noun} permits have no map point in the City's file and are not shown.` : "");
   return (
     <Group title="City permits">
       <span role="group" aria-label="Which permits" style={{ display: "inline-flex", gap: 6, flexWrap: "wrap" }}>

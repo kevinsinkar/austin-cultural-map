@@ -54,6 +54,16 @@ if (fs.existsSync(auditFile)) {
   if (leaked.length) problems.push(`${leaked.length} equity audit text(s) in the bundle, e.g. "${leaked[0].slice(0, 60)}"`);
 }
 
+// 2c. The watch list of open demolition permits (also git-ignored) must not
+//     appear: its permit numbers are searched for. The public permits layer
+//     holds counts per tract and no permit number.
+const watchFile = path.join(root, "private", "permit_watch.json");
+if (fs.existsSync(watchFile)) {
+  const watch = JSON.parse(fs.readFileSync(watchFile, "utf8"));
+  const leaked = (watch.permits || []).map((p) => p.number).filter((n) => n && bundle.includes(n));
+  if (leaked.length) problems.push(`${leaked.length} watch-list permit number(s) in the bundle, e.g. ${leaked[0]}`);
+}
+
 // 3. Presenter-only views must not ship. Each marker is a string that only
 //    that view's code contains.
 const MARKERS = {
@@ -69,6 +79,7 @@ const MARKERS = {
   "Weights page": "Weight the pressure score",
   "Presenter start page": "presenter-home-v1",
   "Equity audit page": "equity-audit-v1",
+  "Permit watch list": "permit-watch-v1",
   "Compare view": "Compare two places",
 };
 for (const [view, marker] of Object.entries(MARKERS)) {

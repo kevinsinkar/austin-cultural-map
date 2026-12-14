@@ -25,6 +25,8 @@
 //   - "Homes" is the City's housing-units figure summed over new-construction
 //     permits. Apartment buildings are filed as commercial permits, so no
 //     class is left out.
+//   - "Home remodels" are residential building permits whose work class is
+//     Remodel, Addition, or Addition and Remodel.
 //   - "Open" means the status is Active on the day the rows were fetched:
 //     approved, and not yet closed out or expired.
 //   - A permit counts toward the tract its point falls in (the shapes the map
@@ -46,6 +48,7 @@ import { dirname, join } from "node:path";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const CACHE_DIR = join(ROOT, "data", "_cache", "permits"); // every file in it is a .csv, which git ignores
 const CACHE = join(CACHE_DIR, "building_new_demolition.csv");
+const CACHE_REMODEL = join(CACHE_DIR, "building_home_remodels.csv");
 const NEEDS = join(CACHE_DIR, "needs_point.csv");
 const FILL_DOWNLOAD = join(CACHE_DIR, "points_from_download.csv");
 const FILL_GEOCODER = join(CACHE_DIR, "points_from_geocoder.csv");
@@ -57,6 +60,10 @@ const DATASET = "3syk-w9eu";
 const API = `https://data.austintexas.gov/resource/${DATASET}.json`;
 const SOURCE = "City of Austin, Issued Construction Permits (data.austintexas.gov, dataset 3syk-w9eu)";
 const WHERE = "permit_type_desc='Building Permit' AND work_class in ('New','Demolition')";
+// Home remodels and additions: residential building permits only. A commercial
+// remodel is most often a tenant fitting out an office or a shop, which says
+// little about homes.
+const WHERE_REMODEL = "permit_type_desc='Building Permit' AND work_class in ('Remodel','Addition','Addition and Remodel') AND permit_class_mapped='Residential' AND calendar_year_issued >= '1990'";
 const FIRST_YEAR = 1990; // the map's slider starts here
 const PAGE = 50000;
 const COLUMNS = ["permit_number", "permit_class_mapped", "work_class", "status_current", "issue_date", "calendar_year_issued", "housing_units", "latitude", "longitude"];
@@ -80,24 +87,24 @@ async function cityRows(select, where) {
 }
 
 // ── Rows: from the cache, or from the City ──
-let rows;
-let retrieved;
-if (!REFRESH && existsSync(CACHE)) {
-  const lines = readFileSync(CACHE, "utf8").split(EOL).filter(Boolean);
-  retrieved = (lines[0].match(/retrieved (\d{4}-\d{2}-\d{2})/) || [])[1] || statSync(CACHE).mtime.toISOString().slice(0, 10);
-  rows = lines.slice(2).map((l) => {
-    const [num, year, date, work, status, units, lat, lng] = l.split(",");
-    return { num, year: Number(year) || null, date, work, status, units: Number(units) || 0, lat: Number(lat) || null, lng: Number(lng) || null };
-  });
-  console.log(`Using ${rows.length} cached permits, retrieved ${retrieved}. Pass --refresh to fetch again.`);
-} else {
-  console.log("Fetching new-construction and demolition building permits from the City...");
+async function loadSet(cacheFile, where, label) {
+  if (!REFRESH && existsSync(cacheFile)) {
+    const lines = readFileSync(cacheFile, "utf8").split(EOL).filter(Boolean);
+    const got = (lines[0].match(/retrieved (\d{4}-\d{2}-\d{2})/) || [])[1] || statSync(cacheFile).mtime.toISOString().slice(0, 10);
+    const set = lines.slice(2).map((l) => {
+      const [num, year, date, work, status, units, lat, lng] = l.split(",");
+      return { num, year: Number(year) || null, date, work, status, units: Number(units) || 0, lat: Number(lat) || null, lng: Number(lng) || null };
+    });
+    console.log(`Using ${set.length} cached ${label}, retrieved ${got}. Pass --refresh to fetch again.`);
+    return { rows: set, retrieved: got };
+  }
+  console.log(`Fetching ${label} from the City...`);
   const seen = new Set();
-  rows = [];
-  for (const r of await cityRows(COLUMNS.join(","), WHERE)) {
+  const set = [];
+  for (const r of await cityRows(COLUMNS.join(","), where)) {
     if (seen.has(r.permit_number)) continue;
     seen.add(r.permit_number);
-    rows.push({
+    set.push({
       num: permitNumber(r),
       year: Number(r.calendar_year_issued) || Number(String(r.issue_date || "").slice(0, 4)) || null,
       date: String(r.issue_date || "").slice(0, 10),
@@ -108,12 +115,17 @@ if (!REFRESH && existsSync(CACHE)) {
       lng: Number(r.longitude) || null,
     });
   }
-  retrieved = today();
+  const got = today();
   mkdirSync(CACHE_DIR, { recursive: true });
-  const lines = [`# retrieved ${retrieved}`, "num,year,date,work,status,units,lat,lng"];
-  for (const r of rows) lines.push([r.num, r.year ?? "", r.date, r.work, r.status, r.units, r.lat ?? "", r.lng ?? ""].join(","));
-  writeFileSync(CACHE, lines.join(EOL) + EOL);
+  const lines = [`# retrieved ${got}`, "num,year,date,work,status,units,lat,lng"];
+  for (const r of set) lines.push([r.num, r.year ?? "", r.date, r.work, r.status, r.units, r.lat ?? "", r.lng ?? ""].join(","));
+  writeFileSync(cacheFile, lines.join(EOL) + EOL);
+  return { rows: set, retrieved: got };
 }
+const builtSet = await loadSet(CACHE, WHERE, "new-construction and demolition building permits");
+const remodelSet = await loadSet(CACHE_REMODEL, WHERE_REMODEL, "home remodel and addition permits");
+const rows = [...builtSet.rows, ...remodelSet.rows];
+const retrieved = builtSet.retrieved < remodelSet.retrieved ? builtSet.retrieved : remodelSet.retrieved;
 
 // ── Points the City's live file lacks ──
 const readPoints = (file) => new Map(!existsSync(file) ? [] : readFileSync(file, "utf8").split(EOL).slice(1).map((l) => l.trim()).filter(Boolean).map((l) => {
@@ -140,7 +152,8 @@ if (GEOCODE) {
   const ask = new Set(left.map((r) => r.num));
   console.log(`Geocoding: ${left.length} permits still have no point.`);
   if (ask.size) {
-    const sites = (await cityRows("permit_number,original_address1,original_city,original_state,original_zip", `${WHERE} AND latitude IS NULL`))
+    const siteColumns = "permit_number,original_address1,original_city,original_state,original_zip";
+    const sites = [...(await cityRows(siteColumns, `${WHERE} AND latitude IS NULL`)), ...(await cityRows(siteColumns, `${WHERE_REMODEL} AND latitude IS NULL`))]
       .filter((r) => ask.has(permitNumber(r)) && r.original_address1);
     const clean = (s) => String(s || "").replace(/[",\r\n]/g, " ").trim();
     const found = new Map(known);
@@ -171,6 +184,25 @@ if (GEOCODE) {
 }
 const fromGeocoder = fill(FILL_GEOCODER);
 console.log(`${needing.length} authorized permits have no point in the City's live file: ${fromDownload} filled from an earlier download, ${fromGeocoder} from the Census geocoder.`);
+
+// ── How old the building is, for demolition permits still open or issued in the appraisal year ──
+// scripts/build_permit_ages.py writes the year the oldest building on the
+// parcel was built, from the Travis Central Appraisal District's export. The
+// public file gets counts only: how many such permits have a known year, and
+// how many of those are OLD_YEARS old or more.
+const AGES = join(CACHE_DIR, "demolition_ages.csv");
+const OLD_YEARS = 50;
+const builtYear = new Map();
+let appraisalYear = null;
+if (existsSync(AGES)) {
+  const ageLines = readFileSync(AGES, "utf8").split(EOL).map((l) => l.trim()).filter(Boolean);
+  appraisalYear = Number((ageLines[0].match(/year (\d{4})/) || [])[1]) || null;
+  for (const l of ageLines.slice(2)) {
+    const [num, y] = l.split(",");
+    if (Number(y)) builtYear.set(num, Number(y));
+  }
+}
+const ageTotals = { issued: { permits: 0, known: 0, old: 0 }, open: { permits: 0, known: 0, old: 0 } };
 
 // ── Tracts: which one holds a point ──
 const shapes = JSON.parse(readFileSync(join(ROOT, "data", "shapes", "tracts.min.json"), "utf8"));
@@ -211,45 +243,59 @@ for (let y = FIRST_YEAR; y <= lastYear; y++) years.push(y);
 const blank = () => years.map(() => 0);
 const byTract = new Map();
 const tractRow = (id) => {
-  if (!byTract.has(id)) byTract.set(id, { homes: blank(), newPermits: blank(), demos: blank(), demosDone: blank(), open: { homes: 0, newPermits: 0, demos: 0 } });
+  if (!byTract.has(id)) byTract.set(id, { homes: blank(), newPermits: blank(), demos: blank(), demosDone: blank(), remodels: blank(), open: { homes: 0, newPermits: 0, demos: 0, remodels: 0 }, age: { issuedKnown: 0, issuedOld: 0, openKnown: 0, openOld: 0 } });
   return byTract.get(id);
 };
 const unplaced = { neverAuthorized: 0, noPoint: 0, outsideTracts: 0, pointsFromEarlierDownload: fromDownload, pointsFromGeocoder: fromGeocoder };
-const totals = { homes: blank(), newPermits: blank(), demos: blank() };
-const open = { homes: 0, newPermits: 0, demos: 0 };
-const openUnplaced = { newPermits: 0, demos: 0 };
-const noPointByYear = { homes: {}, demos: {} };
-const authorizedByYear = { homes: {}, demos: {} };
+const totals = { homes: blank(), newPermits: blank(), demos: blank(), remodels: blank() };
+const open = { homes: 0, newPermits: 0, demos: 0, remodels: 0 };
+const openUnplaced = { newPermits: 0, demos: 0, remodels: 0 };
+const noPointByYear = { homes: {}, demos: {}, remodels: {} };
+const authorizedByYear = { homes: {}, demos: {}, remodels: {} };
 let latestIssue = "";
 
 for (const r of rows) {
   if (NEVER_AUTHORIZED.test(r.status)) { unplaced.neverAuthorized++; continue; }
   if (r.date > latestIssue) latestIssue = r.date;
   const isNew = r.work === "New";
-  const kind = isNew ? "homes" : "demos";
+  const kind = isNew ? "homes" : r.work === "Demolition" ? "demos" : "remodels";
   authorizedByYear[kind][r.year] = (authorizedByYear[kind][r.year] || 0) + 1;
   const isOpen = r.status === "Active";
   if (r.lat == null || r.lng == null) {
     unplaced.noPoint++;
     noPointByYear[kind][r.year] = (noPointByYear[kind][r.year] || 0) + 1;
-    if (isOpen) openUnplaced[isNew ? "newPermits" : "demos"]++;
+    if (isOpen) openUnplaced[isNew ? "newPermits" : kind]++;
     continue;
   }
   const id = tractAt(r.lng, r.lat);
   if (id == null) { unplaced.outsideTracts++; continue; }
   const t = tractRow(id);
+  if (kind === "demos" && appraisalYear) {
+    const built = builtYear.get(r.num);
+    const old = built ? appraisalYear - built >= OLD_YEARS : false;
+    for (const [on, k] of [[r.year === appraisalYear, "issued"], [isOpen, "open"]]) {
+      if (!on) continue;
+      ageTotals[k].permits++;
+      if (!built) continue;
+      ageTotals[k].known++;
+      t.age[k + "Known"]++;
+      if (old) { ageTotals[k].old++; t.age[k + "Old"]++; }
+    }
+  }
   if (isOpen) {
     if (isNew) { t.open.newPermits++; t.open.homes += r.units; open.newPermits++; open.homes += r.units; }
-    else { t.open.demos++; open.demos++; }
+    else { t.open[kind]++; open[kind]++; }
   }
   const i = r.year - FIRST_YEAR;
   if (!(i >= 0 && i < years.length)) continue;
   if (isNew) {
     t.newPermits[i]++; t.homes[i] += r.units;
     totals.newPermits[i]++; totals.homes[i] += r.units;
-  } else {
+  } else if (kind === "demos") {
     t.demos[i]++; totals.demos[i]++;
     if (r.status === "Final" || r.status === "Closed") t.demosDone[i]++;
+  } else {
+    t.remodels[i]++; totals.remodels[i]++;
   }
 }
 
@@ -257,7 +303,7 @@ for (const r of rows) {
 // for new construction ("homes") and for demolitions: the two differ, because a
 // demolition is at an address that already exists.
 const shareOf = (kind) => years.map((y) => (authorizedByYear[kind][y] ? Number((1 - (noPointByYear[kind][y] || 0) / authorizedByYear[kind][y]).toFixed(3)) : 1));
-const placedShare = { homes: shareOf("homes"), demos: shareOf("demos") };
+const placedShare = { homes: shareOf("homes"), demos: shareOf("demos"), remodels: shareOf("remodels") };
 
 const out = {
   source: SOURCE,
@@ -268,6 +314,7 @@ const out = {
   open,
   openUnplaced,
   unplaced,
+  ages: appraisalYear ? { appraisalYear, oldYears: OLD_YEARS, source: `Travis Central Appraisal District, ${appraisalYear} certified appraisal export`, ...ageTotals } : null,
   tracts: Object.fromEntries([...byTract.entries()].sort((a, b) => a[0] - b[0])),
 };
 
@@ -281,6 +328,7 @@ const kb = (statSync(OUT).size / 1024).toFixed(0);
 const at = (arr, y) => arr[y - FIRST_YEAR];
 console.log(`Wrote data/permits.json (${kb} KB): ${byTract.size} of ${tracts.length} tracts have a permit, years ${FIRST_YEAR}-${lastYear}, latest issue date ${latestIssue}.`);
 console.log(`Left out: ${unplaced.neverAuthorized} never authorized, ${unplaced.noPoint} with no point, ${unplaced.outsideTracts} outside the mapped tracts.`);
-for (const kind of ["homes", "demos"]) console.log(`Share placed (${kind === "homes" ? "new construction" : "demolition"}), last five years: ${years.slice(-5).map((y, i) => `${y} ${(placedShare[kind][years.length - 5 + i] * 100).toFixed(0)}%`).join(", ")}.`);
-console.log(`Open on ${retrieved}: ${open.newPermits} new-construction permits (${open.homes} homes), ${open.demos} demolition permits; not placed: ${openUnplaced.newPermits} and ${openUnplaced.demos}.`);
-for (const y of [2000, 2010, 2020, lastYear - 1, lastYear]) console.log(`  ${y}: ${at(totals.newPermits, y)} new-construction permits, ${at(totals.homes, y)} homes, ${at(totals.demos, y)} demolitions`);
+for (const kind of ["homes", "demos", "remodels"]) console.log(`Share placed (${kind === "homes" ? "new construction" : kind === "demos" ? "demolition" : "home remodels"}), last five years: ${years.slice(-5).map((y, i) => `${y} ${(placedShare[kind][years.length - 5 + i] * 100).toFixed(0)}%`).join(", ")}.`);
+console.log(`Open on ${retrieved}: ${open.newPermits} new-construction permits (${open.homes} homes), ${open.demos} demolition permits, ${open.remodels} home remodel permits; not placed: ${openUnplaced.newPermits}, ${openUnplaced.demos} and ${openUnplaced.remodels}.`);
+if (appraisalYear) console.log(`Building age (oldest on the parcel, ${OLD_YEARS} years or more): ${ageTotals.issued.old} of ${ageTotals.issued.known} known among ${ageTotals.issued.permits} demolition permits issued in ${appraisalYear}; ${ageTotals.open.old} of ${ageTotals.open.known} known among ${ageTotals.open.permits} still open.`);
+for (const y of [2000, 2010, 2020, lastYear - 1, lastYear]) console.log(`  ${y}: ${at(totals.newPermits, y)} new-construction permits, ${at(totals.homes, y)} homes, ${at(totals.demos, y)} demolitions, ${at(totals.remodels, y)} home remodels`);

@@ -1,8 +1,9 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { StageHeadline, StageChecks, CityRiskLine } from "./StageBlock";
 import { buildPlaceSummary, changeSentence, fmtMoney } from "../utils/placeData";
 import { STAGE_BASE_YEAR } from "../utils/stages";
 import { districtText } from "../utils/places";
+import { PERMIT_SOURCE, loadPermits, permitRate, permitRateMiddle } from "../utils/permits";
 
 /**
  * PlaceSummaryPanel — the right-hand panel for a selected place.
@@ -18,10 +19,21 @@ export default function PlaceSummaryPanel({ placeRef, year, onClose, onOpenCard 
   const kind = placeRef?.kind;
   const id = placeRef?.id;
   const summary = useMemo(() => buildPlaceSummary({ kind, id }, year), [kind, id, year]);
+  // City permit counts load once, the first time a place is opened. The
+  // panel reads fine without them, so a failed load just leaves the line out.
+  const [permits, setPermits] = useState(null);
+  useEffect(() => {
+    let live = true;
+    loadPermits().then((d) => live && setPermits(d)).catch(() => {});
+    return () => { live = false; };
+  }, []);
   if (!summary) return null;
 
   const { place, tractCount, stage, cityRisk, change, income, homeValue, openCount, closedCount, paNearCount, tippingPoint } = summary;
   const where = [place.subtitle, districtText(place)].filter(Boolean).join(" · ");
+  const demolition = permits ? permitRate(permits, summary.tractIds, "demos") : null;
+  const remodel = permits ? permitRate(permits, summary.tractIds, "remodels") : null;
+  const one = (n) => (n >= 10 ? n.toFixed(0) : n.toFixed(1));
   const sentence = changeSentence(change);
 
   const facts = [
@@ -31,6 +43,20 @@ export default function PlaceSummaryPanel({ placeRef, year, onClose, onOpenCard 
     {
       label: "Preservation Austin grants, awards and advocacy nearby",
       value: `${paNearCount} record${paNearCount === 1 ? "" : "s"}`,
+    },
+    demolition && {
+      label: `Demolition permits, ${demolition.from} to ${demolition.to}`,
+      value: demolition.permits.toLocaleString(),
+      note: demolition.per1000 != null
+        ? `${one(demolition.per1000)} for every 1,000 homes. The middle census tract has ${one(permitRateMiddle(permits, "demos"))}.`
+        : null,
+    },
+    remodel && {
+      label: `Home remodel and addition permits, ${remodel.from} to ${remodel.to}`,
+      value: remodel.permits.toLocaleString(),
+      note: remodel.per1000 != null
+        ? `${one(remodel.per1000)} for every 1,000 homes. The middle census tract has ${one(permitRateMiddle(permits, "remodels"))}.`
+        : null,
     },
   ].filter(Boolean);
 
@@ -82,10 +108,17 @@ export default function PlaceSummaryPanel({ placeRef, year, onClose, onOpenCard 
             <dd>
               {f.value}
               {f.year ? <span className="fact-year"> in {f.year}</span> : null}
+              {f.note ? <span className="fact-note">{f.note}</span> : null}
             </dd>
           </div>
         ))}
       </dl>
+
+      {demolition && (
+        <p className="place-summary-note">
+          Permits: {PERMIT_SOURCE}. A permit is an approval, not proof that the work happened.
+        </p>
+      )}
 
       {tippingPoint && (
         <p className="place-summary-turning">

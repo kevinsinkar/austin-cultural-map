@@ -50,7 +50,7 @@ export default function usePermitsLayer({ leafletMapRef, show, year, measure, ba
     const asOf = permitDate(permits.retrieved);
     const what = measure === "homes"
       ? (n) => `${plural(n, "home")} on new-construction permits`
-      : (n) => plural(n, "demolition permit");
+      : measure === "remodels" ? (n) => plural(n, "home remodel or addition permit") : (n) => plural(n, "demolition permit");
     const when = basis === "open" ? `still open on ${asOf}` : `issued in ${shownYear}`;
 
     Object.entries(permits.tracts)
@@ -71,11 +71,14 @@ export default function usePermitsLayer({ leafletMapRef, show, year, measure, ba
         }).addTo(group);
         marker.bindTooltip(`<strong>${name}</strong><br/>${what(value)}, ${when}`, { direction: "top", sticky: true });
         const done = t.demosDone[yi];
+        // Building age is known only for the appraisal year's permits and for open ones.
+        const ages = permits.ages;
+        const ageLine = (known, old) => (ages && known ? `<br/><span class="permit-card-sub">${old} of ${known} with a known age are on a parcel whose oldest building is ${ages.oldYears} years old or more</span>` : "");
         marker.bindPopup(
           `<div class="permit-card"><strong>${name}</strong><br/><span class="permit-card-sub">Census tract ${esc(tractNumber(id))} · City permits</span>` +
-          `<div class="permit-card-row"><em>Still open on ${asOf}</em><br/>${plural(t.open.newPermits, "new-construction permit")} (${plural(t.open.homes, "home")})<br/>${plural(t.open.demos, "demolition permit")}</div>` +
-          `<div class="permit-card-row"><em>Issued in ${shownYear}</em><br/>${plural(t.newPermits[yi], "new-construction permit")} (${plural(t.homes[yi], "home")})<br/>${plural(t.demos[yi], "demolition permit")}${t.demos[yi] ? `, ${done} closed out as done` : ""}</div>` +
-          `<div class="permit-card-note">A permit is the City's approval to build or demolish, not proof that the work happened. Source: ${esc(PERMIT_SOURCE)}, as of ${asOf}.</div></div>`,
+          `<div class="permit-card-row"><em>Still open on ${asOf}</em><br/>${plural(t.open.newPermits, "new-construction permit")} (${plural(t.open.homes, "home")})<br/>${plural(t.open.demos, "demolition permit")}${ageLine(t.age?.openKnown, t.age?.openOld)}<br/>${plural(t.open.remodels || 0, "home remodel or addition permit")}</div>` +
+          `<div class="permit-card-row"><em>Issued in ${shownYear}</em><br/>${plural(t.newPermits[yi], "new-construction permit")} (${plural(t.homes[yi], "home")})<br/>${plural(t.demos[yi], "demolition permit")}${t.demos[yi] ? `, ${done} closed out as done` : ""}${ages && shownYear === ages.appraisalYear ? ageLine(t.age?.issuedKnown, t.age?.issuedOld) : ""}<br/>${plural((t.remodels || [])[yi] || 0, "home remodel or addition permit")}</div>` +
+          `<div class="permit-card-note">A permit is the City's approval to build or demolish, not proof that the work happened. Source: ${esc(PERMIT_SOURCE)}, as of ${asOf}${ages ? `; building age from the ${esc(ages.source)}` : ""}.</div></div>`,
           { maxWidth: 270, autoPanPaddingTopLeft: [10, 84] }
         );
       });

@@ -3,7 +3,7 @@ import {
   AreaChart, Area, LineChart, Line, XAxis, YAxis, CartesianGrid,
   ResponsiveContainer, Tooltip,
 } from "recharts";
-import { PA_LABELS, sinceText, closedText } from "../data";
+import { PA_LABELS, sinceText, closedText, hereText } from "../data";
 import { DEMO_COLORS, LATEST_SURVEY } from "../data/constants";
 import { StageHeadline, StageTests, StageTimeline, CityRiskLine } from "./StageBlock";
 import { buildStoryCard, changeSentence } from "../utils/placeData";
@@ -236,7 +236,7 @@ export default function StoryCardPage({ placeRef, onBack }) {
             <ul className="story-card-list" style={{ columns: open.length > 6 ? 2 : 1 }}>
               {open.slice(0, 12).map((b) => (
                 <li key={b.id}>
-                  <strong>{b.name}</strong> (since {sinceText(b)}{b.unverified ? ", unverified" : ""})
+                  <strong>{b.name}</strong> (since {sinceText(b)}{b.unverified ? ", unverified" : ""}){hereText(b) ? `. ${hereText(b)}.` : ""}
                 </li>
               ))}
             </ul>

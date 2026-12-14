@@ -13,6 +13,8 @@ const PRIVATE_DATA = [
   ['@private/outreach-events', './private/outreach_events.json', './data/outreach_events.public.json'],
   // Summary of Preservation Austin's equity audit folder (scripts/build_equity_audit.py)
   ['@private/equity-audit', './private/equity_audit.json', './data/equity_audit.public.json'],
+  // Open demolition permits near tracked places (scripts/build_permit_watch.mjs)
+  ['@private/permit-watch', './private/permit_watch.json', './data/permit_watch.public.json'],
 ]
 
 const abs = (rel) => fileURLToPath(new URL(rel, import.meta.url))
